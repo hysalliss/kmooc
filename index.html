@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>20년차 선생님의 AI 하루</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(12px,min(1.5vw,2.6vh),24px)}
+body{font-family:"Noto Sans KR",system-ui,sans-serif;font-size:1rem;line-height:1.5;color:#222;overflow:hidden;background:#000}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:disabled{cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #ffb800;outline-offset:2px}
+.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+#screen{position:fixed;inset:0;display:flex;flex-direction:column;height:100dvh}
+#desk{position:relative;flex:1;min-height:0;overflow:hidden}
+#taskbar{display:flex;align-items:center;gap:1rem;height:2.8rem;padding:0 1rem;background:#1d2430;color:#fff;flex:none}
+#taskbar[hidden]{display:none}
+#owner{font-weight:700}#progress{margin-left:auto}#clock{font-family:Jua;font-size:1.3rem}
+.wall-shin{background:linear-gradient(135deg,#3f6353,#9bb89f)}
+.wall-kang{background:linear-gradient(135deg,#5b86c4,#a385cc)}
+
+/* 첫 화면 */
+.hero{position:absolute;left:6%;top:18%;color:#fff;max-width:52%;text-shadow:0 2px 8px #0006}
+.hero h1{font-size:3rem;line-height:1.2;margin:.4rem 0}
+.noti{position:absolute;right:1.2rem;bottom:1.2rem;width:22rem;display:flex;gap:.8rem;align-items:center;text-align:left;background:#fff;border-radius:1rem;padding:1rem;box-shadow:0 .8rem 2rem #0006;animation:up .5s .6s backwards,glow 1.4s 1.2s infinite}
+@keyframes up{from{transform:translateY(130%);opacity:0}}
+@keyframes glow{50%{box-shadow:0 0 0 .6rem #fee50066}}
+
+/* 얼굴 */
+.face{width:3rem;height:3rem;border-radius:50%;object-fit:cover;flex:none;display:block}
+
+/* 카톡 */
+.talk{position:absolute;left:50%;transform:translateX(-50%);top:4%;bottom:4%;width:min(32rem,92%);display:flex;flex-direction:column;background:#b2c7d9;border-radius:1rem;overflow:hidden;box-shadow:0 1rem 3rem #0007}
+.talk-hd{display:flex;gap:.6rem;align-items:center;padding:.6rem 1rem;font-weight:700;background:#a5bbcf}
+.talk-hd .face{width:clamp(2.6rem,9vh,3.4rem);height:clamp(2.6rem,9vh,3.4rem)}
+.log{flex:1;overflow-y:auto;padding:.8rem;display:flex;flex-direction:column;gap:1.1rem}
+.msg{display:flex;gap:.5rem;align-items:flex-start;animation:pop .25s}
+.msg p{background:#fff;border-radius:.9rem;padding:.5rem .9rem;max-width:calc(100% - 6rem)}
+.think{align-self:center;max-width:88%;text-align:center;font-size:.9rem;color:#345;background:#ffffffb0;border-radius:1rem;padding:.4rem .9rem;font-style:italic;animation:pop .25s}
+.msg.me{justify-content:flex-end}.msg.me p{background:#fee500}
+.msg .face{width:clamp(3.6rem,15vh,5.2rem);height:clamp(3.6rem,15vh,5.2rem)}
+@keyframes pop{from{transform:translateY(.6rem);opacity:0}}
+.reply{padding:.7rem;background:#fff;min-height:4.4rem;display:flex;justify-content:flex-end;align-items:center}
+.reply button{background:#fee500;border-radius:.8rem;padding:.6rem 1rem;font-weight:700;text-align:right;animation:glow 1.4s infinite}
+
+/* 바탕화면 */
+.icons{position:absolute;left:1rem;top:1rem;bottom:1rem;display:grid;grid-template-rows:repeat(4,min-content);grid-auto-flow:column;gap:.8rem;align-content:start}
+.icon{width:7rem;text-align:center;color:#fff;text-shadow:0 1px 3px #000b;font-size:.9rem;line-height:1.25;border-radius:.8rem;padding:.4rem}
+.icon i{display:grid;place-items:center;width:3.6rem;height:3.6rem;margin:0 auto .3rem;border-radius:.9rem;font-style:normal;font-weight:700;font-size:1.4rem;border:2px solid #fff8}
+.icon:hover{background:#fff3}
+.icon.used{opacity:.5}
+.icon.target{background:#fff4;animation:glow 1.2s infinite}
+.pick{position:absolute;inset:0;z-index:6;background:#0a0f2ce6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;padding:1rem;color:#fff;animation:pop .25s}
+.pick-say{display:flex;gap:.8rem;align-items:center;background:#fff;color:#222;border-radius:1rem;padding:.6rem 1.1rem;max-width:36rem}
+.pick-say .face{width:clamp(3rem,12vh,4.4rem);height:clamp(3rem,12vh,4.4rem)}
+.pick-say p{font-size:1.15rem;font-weight:700}
+.pick-need{font-size:.95rem;color:#dfe6ff}.pick-need b{color:#ffe08a}
+.pick-main{display:flex;flex-direction:column;align-items:center;gap:.8rem}
+.pick-grid{display:grid;grid-template-columns:repeat(4,7.2rem);gap:.6rem}
+.pick-ic{text-align:center;color:#fff;font-size:.95rem;line-height:1.25;border-radius:.9rem;padding:.5rem .3rem}
+.pick-ic i{display:grid;place-items:center;width:4rem;height:4rem;margin:0 auto .35rem;border-radius:1rem;font-style:normal;font-weight:700;font-size:1.5rem;border:2px solid #fff8}
+.pick-ic:hover{background:#fff2}.pick-ic.sel{background:#fff3;outline:3px solid #ffb800}.pick-ic.used{opacity:.55}
+.pick-hint{background:#fff;color:#222;border-radius:.8rem;padding:.7rem 1rem;width:min(36rem,100%);min-height:5.6rem;display:flex;flex-direction:column;gap:.5rem;justify-content:center}
+.pick-hint p{line-height:1.45}.pick-hint .no{color:#b4321e;font-weight:700}
+.pick-hint button.ok{align-self:flex-end;background:#3b6ef5;color:#fff;font-weight:700;border-radius:.6rem;padding:.4rem 1rem}
+@media(max-height:430px){.pick{gap:.35rem;padding:.4rem}.pick-say{padding:.3rem .8rem}.pick-say p{font-size:1rem}.pick-need{font-size:.85rem}
+ .pick-main{flex-direction:row;align-items:center;gap:.8rem}.pick-grid{grid-template-columns:repeat(4,5.2rem);gap:.3rem}
+ .pick-ic{font-size:.8rem;padding:.25rem .1rem}.pick-ic i{width:2.8rem;height:2.8rem;font-size:1.1rem;margin-bottom:.2rem}
+ .pick-hint{width:15rem;min-height:0;padding:.5rem .7rem;font-size:.85rem}}
+.win{position:absolute;left:25%;right:22rem;top:1rem;bottom:1rem;display:flex;flex-direction:column;background:#fff;border-radius:.7rem;overflow:hidden;box-shadow:0 1rem 2.4rem #0006}
+.win-hd{background:#2b579a;color:#fff;padding:.4rem 1rem;flex:none}
+.win-bd{padding:1rem 1.4rem;overflow:auto;flex:1}
+.win-bd h2{font-size:1.4rem;margin-bottom:.6rem}
+.item{display:flex;justify-content:space-between;gap:.5rem;width:100%;text-align:left;border:2px solid #cdd3dd;border-radius:.6rem;padding:.45rem .8rem;margin-bottom:.5rem}
+.item.sel{border-color:#3b6ef5;background:#e8efff;font-weight:700}
+.item.ok{border-color:#7cc49a;background:#e3f3e9;color:#2c6b45}
+
+/* 강쌤 메모 위젯 */
+.memo{position:absolute;right:1rem;top:1rem;width:19rem;background:#fff3a6;border-radius:.5rem;padding:.8rem 1rem;box-shadow:0 .6rem 1.4rem #0005;z-index:3}
+.memo-hd{display:flex;gap:.5rem;align-items:center;font-weight:700;margin-bottom:.4rem}
+.memo-hd .face{width:2.2rem;height:2.2rem}
+.memo-hd button{margin-left:auto;padding:0 .4rem}
+.memo.min p{display:none}.memo.min{width:12rem}
+
+/* 신쌤 반응 */
+.react{position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);display:flex;gap:.7rem;align-items:center;background:#fff;border-radius:2rem;padding:.5rem 1.2rem .5rem .6rem;box-shadow:0 .6rem 1.6rem #0006;z-index:6;width:max-content;max-width:90%;animation:fade .25s;pointer-events:none}
+@keyframes fade{from{opacity:0}}
+.shake{animation:sh .35s!important}@keyframes sh{25%{translate:-.5rem 0}75%{translate:.5rem 0}}
+
+/* 도구 전체 화면 */
+.tool{position:absolute;inset:0;display:flex;flex-direction:column;background:#f6f7f9;animation:zoom .3s}
+@keyframes zoom{from{transform:scale(.9);opacity:0}}
+.tool-hd{display:flex;gap:.7rem;align-items:center;padding:.5rem 1rem;background:#fff;border-bottom:1px solid #d6d9de;font-weight:700;flex:none}
+.tool-hd i{display:grid;place-items:center;width:2rem;height:2rem;border-radius:.5rem;color:#fff;font-style:normal}
+.tool-hd span{font-weight:400;color:#666}
+.tool-bd{flex:1;overflow:auto;padding:2rem 21rem 6rem 2rem}
+.opts{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem}
+.opt{background:#fff;border:2px solid #d6d9de;border-radius:.8rem;padding:1rem 1.8rem;font-size:1.15rem}
+.opt:disabled{opacity:.5}
+.target{outline:.25rem solid #ffb800;outline-offset:.2rem}
+.prompt{display:block;width:100%;min-height:7rem;text-align:left;background:#fff;border:2px solid #d6d9de;border-radius:.8rem;padding:1rem;font-size:1.15rem;margin-top:1rem}
+.primary{background:#3b6ef5;color:#fff;border-color:#3b6ef5}
+.load{height:.7rem;background:#e4e7ec;border-radius:1rem;overflow:hidden;margin-top:1.4rem}.load i{display:block;height:100%;width:0;background:#3b6ef5;transition:width 1.4s linear}
+.coach{position:absolute;z-index:5;max-width:21rem;font-size:1.1rem;font-weight:700;background:#2f4a3c;color:#fff;border-radius:.8rem;padding:.75rem 1.1rem;box-shadow:0 .6rem 1.6rem #0006;pointer-events:none;animation:fade .25s}
+.coach::before{content:"";position:absolute;border:.55rem solid transparent}
+.coach.below::before{bottom:100%;left:1.2rem;border-bottom-color:#2f4a3c}
+.coach.above::before{top:100%;left:1.2rem;border-top-color:#2f4a3c}
+.coach.right::before{right:100%;top:.8rem;border-right-color:#2f4a3c}
+.coach .spot{position:absolute;pointer-events:none;border-radius:.8rem;box-shadow:0 0 0 200vmax #0a142842}
+.coach .hand{position:absolute;pointer-events:none;font-size:2.2rem;line-height:1;font-style:normal;animation:tap 1s ease-in-out infinite;filter:drop-shadow(0 .2rem .2rem #0006)}
+@keyframes tap{50%{translate:0 -.55rem}}
+.coach.nudge .spot{animation:ring 1s infinite}
+@keyframes ring{50%{box-shadow:0 0 0 200vmax #0a142842,0 0 0 .5rem #ffb800aa}}
+.coach.nudge .hand{font-size:3.4rem}
+.coach.nudge span::before{content:"여기예요! ";color:#ffd75e}
+
+/* 결과물 */
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:.7rem}
+.slide{background:#fff;border:1px solid #ddd;border-radius:.6rem;padding:.8rem;line-height:1.45}.slide b{display:block;margin-bottom:.3rem}
+.tip{background:#fff6cc;color:#5a4a00;border-radius:.7rem;padding:.6rem 1rem;margin-top:.9rem}
+.course{background:#2f4a3c;color:#f4f1e6;border-radius:.7rem;padding:.6rem 1rem;margin-top:.7rem}.course b{color:#ffd84d}
+.go{display:inline-block;background:#ffd84d;color:#2a2a26;border-radius:.8rem;padding:.6rem 1.8rem;font-size:1.2rem;font-family:Jua;text-decoration:none;box-shadow:0 .3rem 0 #c9a520}
+
+/* ---- Gamma 화면 재현: 강의 캡처의 2000px 좌표를 그대로 쓰고 zoom으로 화면 폭에 맞춘다 ---- */
+.tool.full .tool-hd{display:none}
+.tool.full .tool-bd{padding:0;background:#f5f2f0;overflow-x:hidden;scrollbar-width:none}
+#screen.full #tocbtn{top:auto;bottom:.35rem}
+#screen.full #taskbar{padding-left:8rem}
+#screen.full .memo{top:auto;bottom:.6rem;right:.6rem}
+#screen.full .memo.min{width:11rem;padding:.4rem .7rem}
+#screen.full .memo.min .memo-hd{margin:0}
+.gx{position:relative;width:2000px;font-family:"Noto Sans KR",system-ui,sans-serif;font-size:22px;line-height:1.45;color:#3a3540}
+.gx button{font:inherit;color:inherit}
+.gx svg{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em}
+.gx .target{outline:7px solid #ffb800;outline-offset:5px}
+.gx [style^="left:"]{position:absolute}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border:1px solid #e6e1e4;border-radius:10px;box-shadow:0 2px 6px #0001;white-space:nowrap}
+.gpri{background:linear-gradient(90deg,#3300c9,#6a12d6);border-color:#3b06cc;color:#fff!important}
+.gpink{background:linear-gradient(#ffd8e4,#fdf0e8)}
+.gstar{position:absolute;color:#fff;font-size:28px}
+.gav{display:grid;place-items:center;border-radius:50%;overflow:hidden;background:#b04fc4;color:#fff;font-style:normal}
+.gav img{width:100%;height:100%;object-fit:cover}
+/* 첫 화면 */
+.ghome{background:#f5f2f0}
+.gside{position:absolute;left:0;top:0;bottom:0;width:386px;background:#fff;border-right:1px solid #e8e4e6}
+.gnav{display:flex;align-items:center;gap:22px;width:320px;height:43px;padding-left:12px;border-radius:8px;color:#5b5660}
+.gnav.on{background:#e8e4ff;color:#2f14b8;font-weight:700}
+.gline{height:1px;width:320px;background:#e8e4e6}
+.gcard{width:273px;height:341px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 3px 10px #0001}
+.gthumb{height:143px;display:flex;align-items:center;padding:0 16px 0 46%;font-size:15px;font-weight:700;line-height:1.3;color:#222}
+.gcard h4{font-size:22px;font-weight:500;line-height:1.45;height:64px;margin:16px 16px 8px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.glock{display:inline-flex;align-items:center;gap:6px;margin-left:16px;padding:0 10px;background:#efecee;border-radius:6px;font-size:17px;color:#8a848c}
+.gby{display:flex;align-items:center;gap:12px;padding:22px 16px 0;font-size:16px;line-height:1.35}
+/* AI로 만들기 */
+.gway{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:0;overflow:hidden;background:#fff;border-radius:12px;box-shadow:0 14px 30px #0001;text-align:left}
+.gway>svg{display:block;width:100%;height:auto;stroke:none}
+.gway b{display:block;font-size:30px;padding:18px 22px 6px;line-height:1.25}
+.gway small{display:block;font-size:21px;color:#7a747c;padding:0 22px;line-height:1.45}
+/* 생성 */
+.gm-kind{flex-direction:column;gap:2px;font-size:21px}
+.gm-kind svg{width:36px;height:36px;color:#8f86ee}
+.gm-kind.on{background:#e6e0ff;border:2px solid #7a63f0;color:#3b1fb8}
+.gm-kind.on svg{color:#2a0fc0}
+.gsel{justify-content:space-between;padding:0 16px;font-weight:700}
+.gm-input{display:flex;align-items:center;padding:0 28px;background:#fff;border:2px solid #7fa8d8;border-radius:12px;font-size:25px;color:#8d8890;text-align:left;box-shadow:0 4px 12px #0001}
+.gm-input.filled{color:#222}
+.gex{display:flex;gap:16px;padding:14px 14px 14px 18px;white-space:nowrap;letter-spacing:-.03em;background:#ffffff80;border:1px solid #f6e3e4;border-radius:10px;text-align:left;font-size:19px;line-height:1.45;align-items:flex-start}
+.gex svg{color:#a48cf0;width:26px;height:26px;margin-top:4px}
+.gex em{margin-left:auto;font-style:normal;color:#c9bfc4;font-size:30px;line-height:1}
+/* 윤곽선 */
+.gflow{width:971px;margin-left:514px;text-align:left}
+.gcards{background:#fff;border-radius:12px;padding:15px 16px;display:grid;gap:16px}
+.gm-card{display:grid;grid-template-columns:64px 1fr;border:1px solid #efeaf0;border-radius:8px;overflow:hidden;box-shadow:0 2px 6px #0001;min-height:71px}
+.gm-card>i{font-style:normal;font-weight:700;font-size:20px;color:#4a2bd0;background:#f3f1fc;text-align:center;padding-top:22px}
+.gm-card>div{padding:14px 16px}
+.gm-card b{font-size:24px}
+.gm-card ul{margin:6px 0 0 26px;font-size:19px;line-height:1.55}
+.gm-fixed{background:#e3f3e9;color:#1f6b43;border-radius:6px;padding:0 8px}
+.gfoot{position:sticky;bottom:0;height:84px;background:#fff;border-top:1px solid #eee;margin-top:20px}
+.gfoot .gm-go{font-size:26px;font-weight:700}
+/* 완성된 편집 화면 */
+.ged{background:#faece5;overflow:hidden}
+.ged-main{position:absolute;left:240px;right:0;top:62px;bottom:0;overflow-y:auto;scrollbar-width:none}
+.ged-slide{position:relative;margin:40px 0 0 77px;width:1533px;min-height:569px;padding:46px 60px 40px;background:#fbefe8;border:3px solid #222;box-shadow:8px 9px 0 #222;color:#2a262c;word-break:keep-all;display:flex;flex-direction:column;justify-content:center;gap:24px}
+.ged-slide:last-child{margin-bottom:60px}
+.ged-slide h2{font-size:52px;line-height:1.25;color:#1d1b20;padding-right:220px}
+.sart{position:absolute;right:30px;top:20px;width:192px;height:160px;border-radius:24px;overflow:hidden}.sart svg{width:100%;height:100%}
+.slead{font-size:28px;line-height:1.6;padding-right:200px;min-height:92px}
+.srow{display:grid;gap:18px;align-items:stretch}
+.sbox{background:#fff;border:2px solid #eadbd3;border-top:10px solid #8f7cf0;border-radius:14px;padding:20px 20px 22px}
+.sbox i{display:block;font-style:normal;font-size:44px;line-height:1.2}.sbox b{font-size:27px}.sbox p{font-size:22px;line-height:1.65;margin-top:8px}.sbox p b{font-size:inherit}
+.sbox.good{border-top-color:#4caf7a}.sbox.bad{border-top-color:#e0574f}.sbox.warn{border-top-color:#e7a933}
+.sflow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:16px;align-items:center}.sflow em{font-style:normal;font-size:40px;color:#8f7cf0}
+.sfoot{font-size:23px;background:#f3e2d8;border-radius:12px;padding:12px 22px;line-height:1.6}
+.snote{font-size:24px;font-weight:700;background:#e3f3e9;color:#1f6b43;border-radius:12px;padding:12px 22px}
+.scite{font-size:17px;color:#8a7f79;margin-top:-10px}
+.gthm{position:relative;display:flex;width:198px;height:92px;margin:0 0 12px 9px;background:#fbefe8;border:1px solid #ddd0ca;border-radius:6px;overflow:hidden}
+.gthm.on{border:3px solid #7fa8f0}
+.gthm svg{width:76px;height:100%;flex:none}.gthm b{font-size:13px;line-height:1.35;padding:10px 8px;word-break:keep-all}
+.gthm i{position:absolute;left:5px;bottom:5px;font-style:normal;font-size:17px;background:#fff;border-radius:6px;padding:0 9px;box-shadow:0 1px 4px #0003}
+.gmenu{background:#fff;border:1px solid #eee;border-radius:14px;box-shadow:0 10px 40px #0002;z-index:2;padding:18px 10px;font-size:23px}
+.gx .gmenu button{display:flex;gap:16px;align-items:center;width:100%;padding:8px 20px;border-radius:8px;text-align:left}
+.gmenu button kbd{margin-left:auto;font:inherit;color:#8a848c}
+.gmenu hr{border:0;border-top:1px solid #eee;margin:8px -10px}
+
+/* 생성 중 */
+.gmake{background:#faece5}
+.gtool{width:46px;height:34px;font-size:18px}
+.gslide{display:flex;background:#fbefe8;border:4px solid #cfc3fb;box-shadow:6px 7px 0 #222}
+.gslide>div:first-child{width:950px;padding:140px 0 0 83px}
+.gslide h2{font-size:58px;line-height:1.25;color:#1d1b20;margin-bottom:44px}
+.gslide p{font-size:25px;letter-spacing:.04em;line-height:2.5}
+.gtag{display:inline-block;background:#e1dbfb;color:#3b1fb8;font-size:19px;font-weight:700;padding:0 10px;border-radius:5px;letter-spacing:0}
+.gimg{flex:1;background:#e4e0de;display:grid;place-items:center;font-size:52px;color:#aaa}
+.gimg span{animation:spin 1.2s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+
+/* ---- Padlet 화면 재현 (강의 캡처의 2000px 좌표) ---- */
+.pdark{background:#161616;color:#fff}.gx.pdark button{color:#fff}
+.pbig{border-radius:18px;overflow:hidden;padding:30px 30px}.pbig b{display:block;font-size:30px}.pbig p{color:#e6cfd8;font-size:22px;line-height:1.4;margin-top:8px;width:340px}
+.pbig em{position:absolute;left:24px;bottom:20px;font-style:normal;font-weight:700;font-size:17px;padding:2px 14px;border-radius:9px}
+.gx .prec{display:flex;align-items:center;gap:16px;padding:0 9px;background:#272727;border:0;border-radius:14px;text-align:left;font-size:19px;font-weight:700;overflow:hidden}
+.prec i{flex:none;display:grid;place-items:center;width:66px;height:66px;border-radius:10px;font-style:normal;font-size:38px}
+.prec em{margin-left:auto;font-style:normal;font-size:16px;color:#8fd08f;background:#1f3a1f;border-radius:8px;padding:0 8px;margin-right:6px}
+.ppanel{background:#141414;box-shadow:-20px 0 40px #0006}
+.plabel{font-size:19px;font-weight:700}.plabel small{font-size:19px;font-weight:400;color:#aaa}
+.gx .pin{display:block;padding:8px 18px;background:#222;border:2px solid #222;border-radius:14px;text-align:left;font-size:21px;line-height:1.5;overflow:hidden;color:#777}
+.gx .pin.filled{color:#fff}.pin.area{border-color:#e8c547}
+.gx .pchip{border:0;border-radius:11px;background:#333;font-size:19px}.gx .pchip.on{background:#ecc13f;color:#222}
+.gx .pmake{border:0;border-radius:22px;background:#d63a75;font-weight:700;font-size:21px}
+.pload{display:grid;place-content:center;justify-items:center;gap:20px;background:#000a;font-size:30px;font-weight:700;z-index:3}
+.pload i{width:70px;height:70px;border-radius:50%;border:8px solid #fff3;border-top-color:#e8497f;animation:spin 1s linear infinite}
+.tool.full.nomemo~.memo{display:none}
+.pboard{background:linear-gradient(90deg,transparent 45%,#a98fe0),linear-gradient(#e092bc,#eeb3a6 55%,#f7e7a6);color:#2a262c}
+.phead{display:flex;align-items:center;padding:0 16px;background:#a58ce0;border-radius:6px 16px 6px 6px;color:#fff;font-size:24px;font-weight:700}
+.pcol{display:flex;flex-direction:column;gap:12px;padding-bottom:20px}
+.pcard{background:#fff;border-radius:14px;padding:10px 14px 14px;box-shadow:0 3px 8px #0002;font-size:18px;line-height:1.55;word-break:keep-all}
+.pcard b{display:block;font-size:21px;margin-bottom:6px}
+.ptime{display:inline-block;margin-bottom:8px;background:#e3f3e9;color:#1f6b43;border-radius:6px;padding:0 10px;font-weight:700}
+.pimg{position:relative;height:150px;margin-bottom:8px;border-radius:8px;overflow:hidden}.gx .pimg svg{width:100%;height:100%}
+.pimg.video::after{content:"▶";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;line-height:54px;text-align:center;border-radius:50%;background:#000a;color:#fff;font-size:22px}
+
+/* ---- Vrew 화면 재현 (강의 캡처의 2000px 좌표) ---- */
+.qz{background:#fff;color:#222;overflow:hidden}.gx.qz button{color:inherit}
+.gx .qbtn{background:#fff;border:1px solid #d9d9e0;border-radius:9px;font-size:19px;font-weight:700;text-align:center;box-shadow:0 2px 0 #e3e3e8}
+.gx .qpur{background:#7a3fb5;border:0;border-radius:9px;color:#fff;font-weight:700;font-size:20px;box-shadow:0 3px 0 #5b2d8a}.gx.qz .qpur{color:#fff}
+.gx .qcard{background:#fff;border:1px solid #e3e3e8;border-radius:16px}
+.gx .qcreate{background:#8854d0;color:#fff;border-radius:10px;font-size:34px;line-height:1;font-weight:700}.gx.qz .qcreate{color:#fff}
+.gx .qnew{background:#fff;border:2px solid #e3e3e8;border-radius:14px;overflow:hidden;text-align:center}.gx .qnew:hover{border-color:#8854d0}
+.gx .qart{background:#f1ecfb;height:205px;position:relative;overflow:hidden}
+.gx .qpaper{position:absolute;background:#fff;border:1px solid #ddd;border-radius:8px;box-shadow:0 2px 6px #0002}
+.gx .qrow{display:flex;align-items:center;gap:14px;border-radius:8px;text-align:left;font-size:22px;padding:0 14px;border:2px dashed transparent}.gx .qrow:hover{background:#f4f4f6;border-color:#ccc}
+.gx .qti{display:grid;place-items:center;width:30px;height:30px;border-radius:7px;color:#fff;font-style:normal;font-size:18px}
+.gx .qq{position:absolute;background:#2b1030;border:1px solid #4d2a52;border-radius:12px;color:#fff;font-size:28px;text-align:center;line-height:1.5}
+.gx .qtile{position:absolute;border-radius:12px;color:#fff;text-align:center;font-size:27px;line-height:1.35;display:grid;place-items:center;padding:30px;transition:all .3s}
+.gx .qchk{position:absolute;right:12px;top:8px;width:32px;height:32px;border-radius:50%;border:2px solid #fffc;background:#0003;display:grid;place-items:center;font-size:18px}.gx .qchk.on{background:#fff;color:#2f9e6b;border-color:#fff}
+.gx .qmini{position:absolute;left:12px;top:8px;width:30px;height:30px;border-radius:6px;background:#fff5;display:grid;place-items:center;font-size:15px}
+.gx .qai{background:#ffffffc0;color:#555;border:0;border-radius:8px;font-size:19px;font-weight:700}
+.gx .qopt{display:flex;gap:10px;align-items:center;font-size:21px}.gx .qx{color:#d33}.gx .qv{color:#2f9e6b}
+.gx .qchev{color:#999;font-size:24px}
+.sn{background:#050505;color:#fff;overflow:hidden;font-family:Inter,system-ui,"Noto Sans KR",sans-serif}.gx.sn button{color:#fff}
+.gx .snp{position:absolute;background:#131313;border-radius:26px}
+.gx .snc{position:absolute;background:#181818;border-radius:20px}
+.gx .snn{position:absolute;text-align:left;font-size:21px;white-space:nowrap}
+.gx .snt{position:absolute;white-space:nowrap}
+.gx .snb{background:#1c1c1c;border:1px solid #2c2c2c;border-radius:30px;text-align:center;font-size:18px}
+.gx .snpill{background:#1f1f1f;border-radius:20px;text-align:center;font-size:16px;line-height:38px;color:#bbb;position:absolute}
+.gx .seq{display:flex;gap:6px;justify-content:center;align-items:flex-end;height:46px;margin-top:27px}.gx .seq i{display:block;width:8px;background:#fff;border-radius:2px;animation:eq .7s ease-in-out infinite alternate}.gx .seq i:nth-child(2){animation-delay:.15s}.gx .seq i:nth-child(3){animation-delay:.3s}.gx .seq i:nth-child(4){animation-delay:.45s}@keyframes eq{from{height:8px}to{height:44px}}
+.gx .ssp{position:absolute;border:3px solid #fff4;border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite}
+.gx .snlyr{position:absolute;overflow:hidden;white-space:pre-wrap;font-size:21px;line-height:24px;text-align:left;color:#fff;padding:0;background:none;border:0}
+.vdark{background:#1b1b1d;color:#eee;overflow:hidden}.gx.vdark button{color:#eee}
+.vbar{background:#222224;border-bottom:1px solid #000}
+.vtool{position:absolute;top:28px;transform:translateX(-50%);text-align:center;font-size:17px;line-height:1.2;white-space:nowrap}
+.vtool i{display:block;font-style:normal;font-size:28px;height:36px;line-height:32px;color:#cfcfd4}
+.gx .vnew{position:absolute;background:#333336;border:0;border-radius:10px;font-size:17px}
+.vnew i{display:block;width:26px;height:22px;margin:0 auto 8px;border-radius:6px;background:#22b8d6;color:#fff;font-style:normal;font-weight:700;line-height:20px;font-size:22px}
+.vsep{position:absolute;top:28px;width:2px;height:66px;background:#3a3a3e}
+.vimg{overflow:hidden;background:#fff}.gx .vimg svg{width:100%;height:100%}
+.vcap{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-weight:900;font-size:36px;line-height:1.25;color:#fff;-webkit-text-stroke:7px #000;paint-order:stroke fill;padding:0 30px;word-break:keep-all}
+.vbox{background:#242426;border:1px solid #38383c;border-radius:18px}
+.vrow{display:grid;grid-template-columns:auto 133px;gap:16px;margin-bottom:16px}
+.vclip{display:grid;grid-template-columns:60px 1fr;border:1px solid #3a3a3e;border-radius:18px;background:#202022;overflow:hidden}
+.vclip.on{border:2px solid #25b5d3}
+.vclip>b{border-right:1px solid #3a3a3e;text-align:center;padding-top:14px;font-size:19px}
+.vline{display:flex;align-items:center;gap:14px;padding:11px 16px;min-height:70px}
+.vline+.vline{border-top:1px solid #3a3a3e}
+.vwho{flex:none;width:190px;font-weight:700;font-size:20px}
+.vwords{display:flex;flex-wrap:wrap;gap:3px}
+.vwords span{border:1px solid #46464b;border-radius:9px;padding:5px 14px;font-size:20px}
+.vwords span.vcut{color:#2cc4e2}
+.vsub{color:#4fd0ea;font-size:21px;font-weight:700}
+.vmini{flex:none;width:44px;height:44px;border-radius:9px;overflow:hidden}.gx .vmini svg{width:100%;height:100%}
+.vside{font-size:17px;color:#777;text-align:center}.vside .vimg{height:76px;border-radius:8px;margin-bottom:4px}
+.vdim{background:#0009}
+.vmodal{background:#19191b;border:1px solid #2e2e32;border-radius:26px;box-shadow:0 30px 80px #000c}
+.gx .vcard{position:absolute;background:#19191b;border:2px solid #3a3a3f;border-radius:22px;text-align:left;font-size:23px;font-weight:700;overflow:hidden}
+.vart{position:absolute;left:16px;right:16px;top:16px;height:244px;border-radius:14px;border:1px solid #444;background:radial-gradient(#777 2px,transparent 2px) 0 0/34px 34px}
+.vchip{background:#2a2a2e;border-radius:10px;font-size:19px;font-weight:700;text-align:center;white-space:nowrap;padding:8px 0}
+.gx .vscript{display:block;width:100%;height:100%;padding:22px 24px;background:#19191b;border:2px solid #25b5d3;border-radius:12px;text-align:left;font-size:21px;line-height:1.55;overflow:auto;white-space:pre-line;scrollbar-width:none;cursor:default}
+.gx .vcyan{border:0;border-radius:10px;background:#1fb5d4;color:#fff;font-weight:700;font-size:20px}
+.gx .vgray{border:0;border-radius:10px;background:#123a42;color:#4fd0ea;font-weight:700;font-size:20px}
+.vswitch{display:inline-block;width:56px;height:30px;border-radius:15px;background:#1f8fa8;position:relative}
+.vswitch::after{content:"";position:absolute;right:0;top:0;width:30px;height:30px;border-radius:50%;background:#2ad0ef}
+
+/* 신쌤 대사 */
+.say{position:absolute;left:50%;bottom:4.2rem;transform:translateX(-50%);z-index:6;display:flex;gap:.8rem;align-items:center;width:max-content;max-width:94%;background:#fff;border-radius:2rem;padding:.6rem .7rem .6rem .7rem;box-shadow:0 .6rem 1.8rem #0006;animation:fade .4s}
+.say button{background:#fee500;border-radius:1.4rem;padding:.6rem 1.1rem;font-weight:700;white-space:nowrap;animation:glow 1.4s infinite}
+
+/* 컷씬 */
+.cut{position:absolute;inset:0;width:100%;height:100%;display:block;background:#1c232d;animation:fade .8s}
+.cut svg{position:absolute;inset:0;width:100%;height:100%}
+.room{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .6s}
+.cut.three .room{opacity:1}
+.cut.three .board,.cut.three svg{visibility:hidden}
+.bhot{position:absolute;z-index:3;cursor:pointer;background:#ffffff14;border:.25rem solid #ffd84d;border-radius:.5rem;animation:bpulse 1.4s ease-in-out infinite;display:flex;align-items:flex-end;justify-content:center;padding:0 0 .6rem}.bhot[hidden]{display:none}.bhot span{background:#ffd84d;color:#222;font-weight:800;border-radius:2rem;padding:.4rem 1rem;font-size:1rem}@keyframes bpulse{50%{box-shadow:0 0 0 .6rem #ffd84d44}}
+.caption{z-index:2}
+.board{position:absolute;left:18%;right:18%;top:10%;height:38%;display:grid;place-content:center;text-align:center;color:#f4f1e6;font-size:1.8rem;background:none}
+.board small{font-size:1rem;opacity:.7}
+.caption{position:absolute;left:50%;bottom:1.2rem;transform:translateX(-50%);width:min(40rem,92%);background:#000c;color:#fff;border-radius:.8rem;padding:.8rem 1.2rem;font-size:1.2rem}
+.caption small{display:block;opacity:.6;font-size:.8rem}
+
+/* 마지막 강좌 안내 */
+.final{position:absolute;inset:0;display:grid;place-items:center;background:#0008;z-index:4;padding:1rem}
+.card{background:#fffaf0;border-radius:1rem;padding:1.4rem 2rem;text-align:center;max-width:36rem;max-height:100%;overflow:auto}
+.card h2{color:#2f4a3c;font-size:1.8rem}
+@media(max-height:430px){.card{padding:.7rem 1.4rem;font-size:.85rem;line-height:1.45}.card h2{font-size:1.4rem}.card .tip,.card .course{margin-top:.4rem;padding:.4rem .8rem}.card p[style]{margin-top:.4rem!important}.card .go{padding:.3rem 1.4rem;font-size:1rem}}
+.card ul{text-align:left;margin:.8rem 0 1rem 1.2rem}
+
+/* 목차: 원하는 곳으로 이동 */
+.splayer{position:absolute;left:0;right:0;bottom:0;z-index:20;background:linear-gradient(#000a,#000e 40%,#000);color:#fff;padding:.4em .8em .5em}
+.sply{text-align:center;line-height:1.35;font-size:.95em;min-height:4.1em}.sply p{margin:0;color:#fff7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sply .now{color:#fff;font-size:1.25em;font-weight:800}
+.splb{display:flex;align-items:center;gap:.6em;font-size:.85em}.splb b{white-space:nowrap}.splb input{flex:1;min-width:4em;accent-color:#fff}
+.spp{background:#fff;color:#000;border:0;border-radius:50%;width:2em;height:2em;font-weight:800;cursor:pointer}
+.spn{background:linear-gradient(90deg,#f5822a,#e8478f);color:#fff;border:0;border-radius:2em;padding:.45em .9em;font-weight:800;cursor:pointer;white-space:nowrap}
+.mat{position:absolute;inset:0;z-index:30;pointer-events:none;font-size:16px}.mat>*{pointer-events:auto}
+.mboard{position:absolute;background:#0d1117;border:.25em solid #1a1f27;overflow:hidden;animation:fade .3s}
+.matbd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.matbar{position:absolute;left:50%;bottom:5.2em;transform:translateX(-50%);display:flex;align-items:center;gap:.8em;color:#fff;font-weight:700;font-size:1em;background:#000b;padding:.5em .9em;border-radius:2em;white-space:nowrap}.matbar button:not(.go){background:#fff3;color:#fff;border:0;border-radius:.5em;padding:.4em .8em;font-size:1em;cursor:pointer}
+.mvid{position:relative;width:100%;height:100%;background:#fff;overflow:hidden}.mvimg{position:absolute;inset:0}.mvimg svg{width:100%;height:100%}
+.mvcap{position:absolute;left:0;right:0;bottom:6%;text-align:center;color:#fff;font-size:1.9em;font-weight:800;text-shadow:0 0 .4em #000,0 0 .4em #000;padding:0 1em}
+.mpp{align-items:stretch}.mslide{position:relative;width:100%;height:100%;overflow:hidden}.mslide .mgs{position:absolute;left:0;top:0;margin:0;width:1533px;transform-origin:top left}
+.mq{flex-direction:column;align-items:stretch;justify-content:center;background:#fff;color:#222;padding:1.2em 2em;gap:.7em;overflow:hidden}.mq h3{font-size:2.1em;line-height:1.5}.mq small{font-size:1.4em;color:#8a5be0;font-weight:800}
+.mopts{display:grid;grid-template-columns:1fr 1fr;gap:.6em}.mopts button{display:flex;gap:.6em;align-items:center;text-align:left;padding:.7em .9em;border:2px solid #ddd;border-radius:.7em;background:#f7f7fa;font:inherit;font-size:1.6em;cursor:pointer}.mopts button i{font-style:normal;font-weight:800;color:#8a5be0}
+.mopts button.ok{background:#d9f4e3;border-color:#3ba46a}.mopts button.no{background:#fde0de;border-color:#e0574f}.mfb{font-size:1.6em;min-height:1.6em;font-weight:700;color:#2a6b45}
+#bgmbtn{position:fixed;top:.5rem;right:.5rem;z-index:60;width:2.4rem;height:2.4rem;border-radius:50%;border:0;background:#0008;color:#fff;font-size:1.1rem;cursor:pointer}
+#tocbtn{position:absolute;left:.6rem;top:.5rem;z-index:8;background:#1d2430;color:#fff;border-radius:.6rem;padding:.35rem .8rem;font-weight:700;box-shadow:0 .2rem .8rem #0006}
+#toc{position:absolute;left:0;top:0;bottom:0;z-index:9;width:15rem;display:flex;flex-direction:column;gap:.25rem;padding:.6rem;background:#1d2430;color:#fff;overflow-y:auto;box-shadow:.4rem 0 1.6rem #0007}
+#toc[hidden]{display:none}
+#toc div{display:flex;justify-content:space-between;align-items:center;font-weight:700;padding:0 .3rem .3rem}
+#toc button{text-align:left;border-radius:.5rem;padding:.4rem .6rem}
+#toc button:hover{background:#fff2}
+#toc button[aria-current]{background:#ffd84d;color:#222;font-weight:700}
+#toc span{display:inline-block;width:1.4rem}
+.icons{top:3.4rem}.tool-hd{padding-left:7.5rem}
+
+#rotate{display:none;position:fixed;inset:0;z-index:99;background:#1d2430;color:#fff;place-content:center;text-align:center;font-size:20px;padding:24px}
+#rotate b{font-size:56px;display:block}
+@media (orientation:portrait) and (pointer:coarse){#rotate{display:grid}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="screen">
+  <main id="desk"></main>
+  <button id="tocbtn" aria-expanded="false" aria-controls="toc">☰ 목차</button>
+  <nav id="toc" aria-label="목차" hidden></nav>
+  <footer id="taskbar"><span id="owner"></span><span id="progress"></span><span id="clock">08:00</span></footer>
+</div>
+<div id="rotate"><div><b>📱↻</b>휴대폰을 가로로 돌려 주세요</div></div>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const desk=$('#desk');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OOPS='틀려도 괜찮아요! 다시 골라 보세요.';
+
+/* ---- 얼굴: assets의 프로필 사진. 신쌤 0 웃음, 1 당황 / 강쌤 0 웃음, 1 울상, 2 부탁 ---- */
+const shin=(f='n')=>`<img class="face" src="assets/shin${f==='w'?1:0}.png" alt="신쌤">`;
+const kang=(f=0)=>`<img class="face" src="assets/kang${f}.png" alt="강쌤">`;
+
+/* ---- 수업 계획안: AI가 만든 게시판 [칸, [[카드 제목, 내용, 그림 번호, 신쌤이 적는 시간]]] ---- */
+const PLAN={board:'AI와 윤리 수업 설계안',sub:'생성형 AI의 사회적 영향을 비판적으로 분석하고, 책임 있는 AI 사용 원칙을 스스로 세운다.',
+ form:{title:'AI와 윤리',goal:'생성형 AI의 사회적 영향을 비판적으로 분석하고, 책임 있는 AI 사용 원칙을 스스로 세운다.',detail:'중학교 2학년 45분 수업. 딥페이크, AI 생성물의 저작권, 환각과 허위정보를 다루고, 찬반이 갈리는 쟁점으로 모둠 토론을 넣어 줘. 마지막에는 형성평가 퀴즈로 확인하고 싶어.'},
+ cols:[['학습 목표',[['성취 목표','① 딥페이크·AI 저작권·환각의 개념과 쟁점을 설명한다.<br>② 출처 검증 절차(SIFT)로 정보의 신뢰도를 판단한다.<br>③ 근거를 들어 토론하고 나의 AI 사용 원칙을 세운다.']]],
+  ['학습 활동',[['문제 제기','“이 사진은 진짜인가?” 교황 합성 이미지를 판별해 보며 동기를 유발합니다.',0,'도입 5분'],['개념 학습','딥페이크의 원리와 법적 책임, AI 생성물의 저작권, 환각과 허위정보 검증(SIFT)을 학습합니다.',1,'배우기 15분'],['쟁점 토론','“딥페이크 기술의 개발을 계속 허용해야 하는가?” 주장–근거–반론 구조로 모둠(4인) 토론을 진행합니다.',null,'토론 15분']]],
+  ['평가',[['과정 평가','토론 게시글의 주장·근거 타당성과 출처 활용을 루브릭으로 관찰·피드백합니다.'],['형성평가 퀴즈','개념 이해와 사례 적용을 4지선다로 점검하고 오답 유형을 분석합니다.',7,'확인 7분']]],
+  ['마무리 활동',[['모둠 발표·질의','모둠별 결론을 공유하고 다른 모둠의 근거에 반론을 제시합니다.'],['원칙 정리','“AI 사용 원칙” 노래로 핵심 개념을 정리하고 수업을 마칩니다.',null,'마무리 3분']]],
+  ['과제',[['탐구 과제','생활 속 AI 생성 콘텐츠 1건을 찾아 SIFT로 검증하고, 판단 근거를 Padlet에 게시합니다.',2]]]]};
+
+/* [제목, 윤곽선 줄, 완성 슬라이드 본문]. 본문은 교육안내서를 요약해 우리 말로 다시 쓴 것 */
+const box=(icon,title,text,cls='')=>`<div class="sbox ${cls}"><i>${icon}</i><b>${title}</b><p>${text}</p></div>`;
+const row=(...cells)=>`<div class="srow" style="grid-template-columns:repeat(${cells.length},1fr)">${cells.join('')}</div>`;
+const SLIDES=[
+ ['AI 생성물, 무엇을 근거로 믿을 것인가',['생성형 AI 시대, 정보를 판단하는 기준','오늘의 탐구 질문 3가지'],
+  `<p class="slead">2023년 3월, 흰 패딩을 입은 <b>교황 프란치스코의 합성 이미지</b>가 SNS를 통해 전 세계로 퍼졌습니다. 많은 사람이 사실로 받아들였지만, 이미지 생성 AI가 만든 장면이었습니다.</p>
+   ${row(box('🎭','탐구 ① 딥페이크','합성 미디어는 어떻게 만들어지고, 어떤 피해를 낳는가'),box('©️','탐구 ② 저작권','AI 생성물의 권리는 누구에게 귀속되는가'),box('📰','탐구 ③ 환각·허위정보','AI의 답을 어떤 절차로 검증할 것인가'))}
+   <p class="sfoot">학습 목표: 세 가지 쟁점을 설명하고, 근거에 기반해 나의 AI 사용 원칙을 수립한다.</p>`],
+ ['딥페이크의 원리와 파급력',['딥러닝(deep learning) + 가짜(fake) = deepfake','생성 모델과 판별 모델이 경쟁하는 GAN 구조','정교해질수록 육안 판별은 어려워진다'],
+  `<p class="slead"><b>딥러닝(deep learning)과 가짜(fake)의 합성어</b>. 인공신경망이 대상의 얼굴·음성 특징을 학습해, 실제와 구별하기 어려운 영상·음성을 생성하는 기술입니다.</p>
+   <div class="sflow">${box('📷','① 데이터 수집','대상의 사진·영상·음성')}<em>➜</em>${box('🧠','② 특징 학습','얼굴 구조, 표정, 말투의 패턴')}<em>➜</em>${box('🎬','③ 합성·생성','하지 않은 말과 행동의 재현')}</div>
+   <p class="sfoot">위조범에 해당하는 생성 모델과 감정사에 해당하는 판별 모델이 경쟁하는 <b>GAN(생성적 적대 신경망)</b> 구조로 품질이 빠르게 향상되었습니다.</p>`],
+ ['딥페이크의 양면성과 법적 책임',['긍정: 음성 복원, 문화유산 복원, 교육 콘텐츠','부정: 사칭 사기, 명예훼손, 성착취물','제작·유포뿐 아니라 소지·시청도 처벌'],
+  `<p class="slead">기술 자체는 중립적이지만, <b>사용 목적과 당사자의 동의 여부</b>가 사회적 평가를 가릅니다.</p>
+   ${row(box('🌱','활용 사례','• 희귀 질환으로 목소리를 잃는 환자의 <b>음성 복원</b><br>• 역사 인물·문화유산을 되살리는 <b>교육 콘텐츠</b><br>• 위험한 촬영 장면을 대체하는 영상 제작','good'),
+          box('⚠️','피해 사례','• 유명인을 사칭한 <b>투자 사기 광고</b><br>• 허위 발언 조작을 통한 <b>명예훼손·여론 조작</b><br>• 동의 없는 성적 합성물(<b>디지털 성범죄</b>)','bad'))}
+   <p class="sfoot">성적 허위영상물은 <b>제작·유포는 물론 소지·시청도 처벌 대상</b>입니다(성폭력처벌법). 피해 신고·상담: 112 · 1366</p>`],
+ ['허위 영상 판별: 단서와 한계',['시각 단서: 그림자, 손가락, 글자, 배경','맥락 단서: 장소·시기·출처의 불일치','단서만으로는 한계, 출처 검증이 우선'],
+  `<p class="slead">합성물에는 흔히 <b>물리적·맥락적 불일치</b>가 남지만, 모델이 발전할수록 이런 단서는 줄어듭니다.</p>
+   ${row(box('🌤️','그림자·반사','광원 방향과 반사가 일관되지 않음'),box('✋','신체 구조','손가락 수, 귀·치아의 형태 이상'),box('👵','질감','피부·머리카락이 지나치게 매끄러움'),box('🔤','문자','간판·로고의 글자가 깨짐'),box('🧭','맥락','촬영 장소·시기와 보도 내용이 어긋남'))}
+   <p class="sfoot">육안과 탐지 도구 모두 <b>오탐과 미탐</b>이 있습니다. 최초 게시자와 원본 출처 확인이 우선입니다.</p>`],
+ ['AI 생성물의 저작권',['저작물: “인간의 사상 또는 감정을 표현한 창작물”(저작권법 제2조)','짧은 프롬프트만으로는 창작적 기여를 인정받기 어려움','선별·배열·수정 등 인간의 기여 부분은 보호 가능'],
+  `<p class="slead">저작권법은 저작물을 <b>“인간의 사상 또는 감정을 표현한 창작물”</b>로 정의합니다. 따라서 AI가 단독으로 생성한 부분은 보호받기 어렵습니다.</p>
+   ${row(box('🙅','보호받기 어려운 경우','짧은 프롬프트로 얻은 결과물을 그대로 사용','bad'),
+          box('🙆','보호될 수 있는 경우','결과물을 선별·배열하고 직접 수정·창작한 부분<br><small>→ 사람이 기여한 범위에 한해</small>','good'),
+          box('📚','실제 사례','「새벽의 자리야」(Zarya of the Dawn): 글과 이미지의 선택·배열은 인정, AI가 생성한 개별 이미지는 불인정<br><small>(미국 저작권청, 2023)</small>'))}
+   <p class="sfoot">서비스 <b>이용약관</b>과 학습 데이터의 출처, 그리고 <b>AI 활용 사실의 표기</b>도 함께 점검해야 합니다.</p>`],
+ ['환각과 허위정보: 검증 절차 SIFT',['환각(hallucination): 사실이 아닌 내용을 그럴듯하게 생성','SIFT: 멈추기 · 출처 조사 · 다른 보도 찾기 · 원출처 추적','근거 없는 확신이 가장 위험한 오류'],
+  `<p class="slead">생성형 AI는 확률적으로 그럴듯한 문장을 만들기 때문에 <b>사실이 아닌 내용도 단정적으로 서술</b>할 수 있습니다(환각). 예: “세종대왕이 거북선을 만들었다.”</p>
+   ${row(box('✋','S · 멈추기','감정이 크게 움직이면 공유 전에 멈춘다'),box('🔎','I · 출처 조사','작성자와 매체의 신뢰도를 확인한다'),box('⚖️','F · 다른 보도 찾기','여러 자료로 교차 확인한다'),box('🧵','T · 원출처 추적','인용·통계의 최초 출처를 찾는다'))}
+   <p class="sfoot">허위정보는 자극적일수록 확산 속도가 빠른 경향이 있어, <b>공유 전 검증</b>이 첫 번째 방어선입니다.</p>`],
+ ['쟁점 토론: 딥페이크 기술의 개발',['“딥페이크 기술의 개발을 계속 허용해야 하는가?”','주장–근거–반론 구조로 입장 정리'],
+  `<p class="slead"><b>“딥페이크 기술의 개발을 계속 허용해야 하는가?”</b> 주장 → 근거 → 반론의 순서로 말하고 Padlet에 기록합니다.</p>
+   ${row(box('👍','찬성 입장','• 의료·교육·문화 분야의 공익적 활용 가능성<br>• 탐지·방어 기술 개발에도 연구가 필요함<br>• 나의 근거(자료·사례): ____________','good'),
+          box('👎','반대 입장','• 피해의 확산이 빠르고 회복이 어려움<br>• 진위 판별 비용이 사회 전체로 전가됨<br>• 나의 근거(자료·사례): ____________','bad'))}
+   <p class="sfoot">모둠 토론 15분 · 입장 배정 → 근거 정리 → 교차 질의 → 결론. 상대 주장의 <b>타당한 점</b>도 함께 기록합니다.</p>`],
+ ['나의 AI 사용 원칙',['투명성 · 책임 · 존중 · 안전','원칙마다 실천 행동 한 가지 정하기'],
+  `${row(box('🔍','투명성','• AI 활용 사실과 범위를 밝힌다<br>• 생성물에 표기를 남긴다','good'),
+          box('🧭','책임','• AI의 답은 내가 검증하고 책임진다<br>• 숙제를 통째로 맡기지 않는다','good'),
+          box('🤝','존중','• 타인의 얼굴·음성·작품은 동의를 받는다<br>• 합성물을 만들거나 퍼뜨리지 않는다','warn'),
+          box('🔒','안전','• 이름·학교·사진 등 개인정보를 입력하지 않는다<br>• 이상한 영상은 퍼뜨리지 않고 알린다','warn'))}
+   <p class="sfoot">나의 원칙 한 가지와 실천 행동: ________________________________</p>
+   <p class="scite">참고: 방송미디어통신위원회·한국지능정보원, 「중·고등학생을 위한 디지털윤리 교육안내서」(2025.12) 내용을 요약·재구성</p>`]];
+/* 신쌤이 덧붙이는 내용: [카드, 문장] */
+const ADDS=[[2,'우리 반 학생의 사진을 합성했다면 어떤 책임이 따를까?'],
+ [5,'학생들이 자주 보는 숏폼·SNS 사례로 검증 연습하기'],
+ [6,'입장 바꿔 보기: 내 얼굴이 합성된 피해자라면?']];
+const slideLines=c=>[...SLIDES[c][1],...ADDS.filter(a=>a[0]===c).map(a=>a[1])];
+
+/* ---- 미션 데이터: 이 배열만 고치면 늘리고 줄일 수 있다 ----
+   memo 강쌤 메모, scene 컷씬 [칠판 문구, 학생 반응] */
+const TASKS=[
+ {id:'plan',item:'수업 계획안',tool:'Padlet',color:'#e83e8c',short:'P',time:'08:15',more:['4주차','협업 보드로 과제 공유, 토론 게시판 만들기'],
+  memo:'계획안부터 잡아요! 칸을 나눠 두면 뭘 만들어야 할지 한눈에 보여요.',
+  steps:[{t:'padlet',v:'make',ask:"AI 추천 레시피에서 '수업 설계'를 눌러요."},
+         {t:'padlet',v:'form',ask:'제목 칸을 눌러 적어요.'},
+         {t:'padlet',v:'board',ask:'AI가 잘 짜 줬네. 그런데 45분 수업이니까 시간을 적어 둬야겠어.'}],
+  made:['계획안 완성!','AI가 만든 게시판에 45분 시간표까지 넣었어요.'],
+  popup:'협업 보드로 과제 공유, 토론 게시판 만들기',
+  source:'수업 내용 참고: 방송미디어통신위원회·한국지능정보원, 「중·고등학생을 위한 디지털윤리 교육안내서」(2025.12)'},
+ {id:'ppt',stage:'배우기 15분',item:'수업 PPT',tool:'Gamma',color:'#7b5cff',short:'G',time:'08:25',more:['3주차','시각 학습자료와 발표자료를 디자인까지 다듬는 법'],
+  memo:'PPT는 주제만 알려 주면 AI가 초안을 만들어 줘요. 선생님은 고치기만 하시면 돼요!',
+  scene:['AI를 쓸 때 조심할 것: 딥페이크 · 저작권 · 허위정보','AI도 틀린 말을 할 수 있군요!'],
+  steps:[{t:'gamma',v:'home',ask:"'＋ 새로 만들기 AI'를 눌러요."},
+         {t:'gamma',v:'start',ask:"'생성'을 골라요. 한 줄만 적으면 돼요."},
+         {t:'gamma',v:'kind',ask:"'프레젠테이션'을 눌러요."},
+         {t:'gamma',v:'topic',ask:'입력창을 눌러 주제를 작성해요.',text:"중학교 2학년 'AI와 윤리' 45분 수업. 딥페이크, AI 생성물의 저작권, 환각과 허위정보 검증(SIFT)을 다루고 모둠 토론을 포함해 줘."},
+         {t:'gamma',v:'edit',ask:'오, 꽤 괜찮은 개요인데? 몇 군데만 수정하면 되겠어.'},
+         {t:'gamma',v:'outline',ask:"선생님 경험이 담긴 개요 완성! '생성'을 눌러요."},
+         {t:'gamma',v:'export',ask:"PPT 완성! 오른쪽 위 '···'을 눌러 봐요."}],
+  made:['PPT 완성!','슬라이드 8장이 만들어졌어요.'],
+  popup:'시각 학습자료와 발표자료를 디자인까지 다듬는 법, Felo로 PPT 만들기'},
+ {id:'video',stage:'도입 5분',item:'수업 도입 영상',tool:'Vrew',color:'#1a9fc4',short:'V',time:'08:35',more:['5주차','텍스트 기반 영상 편집과 강의 영상 제작·편집'],
+  memo:'영상은 글만 쓰면 자막이랑 장면을 붙여 줘요. 편집 못 해도 괜찮아요!',
+  scene:['▶ "이 사진, 무엇을 보고 진짜라고 믿으셨나요?"','저도 진짜인 줄 알았어요… 뭘 보고 판단해야 하죠?'],
+  steps:[{t:'vrew',v:'home',ask:"왼쪽 위 '새로 만들기'를 눌러요."},
+         {t:'vrew',v:'new',ask:"영상이 없어도 괜찮아요. '텍스트로 비디오 만들기'!"},
+         {t:'vrew',v:'script',ask:'주제 칸을 눌러 적어요.'},
+         {t:'vrew',v:'result',ask:'완성! ▶를 눌러 확인해 봐요.'}],
+  made:['영상 완성!','글만 다듬었는데 자막과 목소리가 있는 도입 영상이 생겼어요.'],
+  popup:'텍스트 기반 영상 편집과 강의 영상 제작·편집'},
+ {id:'song',stage:'마무리 3분',item:'수업 마무리 노래',tool:'Suno',color:'#111',short:'♪',time:'08:45',more:['5주차','AI 음악을 수업 영상에 넣어 콘텐츠로 완성하기'],
+  memo:'마지막에 같이 부를 노래예요. 가사랑 분위기만 적으면 두 곡을 만들어 줘요.',
+  scene:['♪ AI 사용 원칙 랩: 멈추고, 조사하고, 비교하고, 추적해','후렴이 계속 맴돌아요! 공유 전에 멈추기!'],
+  steps:[{t:'suno',v:'write',ask:"'Lyrics' 칸을 눌러 가사를 넣어요."},
+         {t:'suno',v:'make',ask:"'Create'를 눌러 노래를 만들어요."}],
+  made:['노래 완성!','가사 하나로 서로 다른 두 곡이 만들어졌어요.'],
+  popup:'AI 음악을 수업 영상에 넣어 콘텐츠로 완성하기'},
+ {id:'quiz',stage:'확인 7분',item:'확인 퀴즈',tool:'Quizizz',color:'#2f9e6b',short:'Q',time:'08:55',more:['6주차','학생별 맞춤 피드백과 리플렉션 설계'],
+  memo:'퀴즈는 답마다 피드백까지 만들어 줘요. 채점 걱정 끝!',
+  scene:['Q1. AI가 그럴듯하게 지어낸 틀린 내용을 무엇이라 할까요?','환각이요! 출처는 꼭 직접 확인해야 해요.'],
+  steps:[{t:'quizizz',v:'home',ask:"왼쪽 위 보라색 '만들기' 버튼을 눌러요."},
+         {t:'quizizz',v:'new',ask:"'처음부터 만들기'를 눌러요."},
+         {t:'quizizz',v:'type',ask:"'다중 선택'을 눌러요. 4지선다 문제는 이걸로 만들어요."},
+         {t:'quizizz',v:'edit',ask:'문제 칸을 눌러 질문을 적어요.'},
+         {t:'quizizz',v:'sum',ask:"'비슷한 질문 추가 (AI)'를 누르면 문제가 더 만들어져요."}],
+  made:['퀴즈 완성!','4지선다 문제 3개가 만들어졌어요.'],
+  popup:'학생별 맞춤 피드백과 리플렉션 설계',
+  result:()=>`<div class="slide"><b>Q1. AI가 만든 가짜 이미지는 눈으로 자세히 살피기만 하면 항상 가려낼 수 있다.</b>정답 X · 출처와 원본을 함께 확인해요.<br><br><b>Q2. AI가 자신 있게 설명한 내용은 출처 확인 없이 수업 자료로 써도 된다.</b>정답 X · AI도 그럴듯하게 틀려요.<br><br><b>Q3. 키워드만 입력해 AI가 만든 그림은 저작권을 인정받기 어렵다.</b>정답 O · 사람의 창작적 노력이 중요해요.</div>`,
+  tip:'실제 도구에서는 학생이 고른 답에 따라 다른 피드백이 자동으로 나가요.'},
+];
+const DECOYS=[{id:'canva',tool:'Canva',color:'#7d2ae8',short:'C'},{id:'trans',tool:'번역 AI',color:'#6b7280',short:'A'},{id:'cal',tool:'일정 AI',color:'#c2410c',short:'31'}];
+
+const done=new Set(),linked=new Set();
+let here='intro',stopRoom=()=>{};
+const setClock=t=>$('#clock').textContent=t;
+const setOwner=n=>$('#owner').textContent=`🖥 ${n}의 컴퓨터`;
+const setProgress=()=>$('#progress').textContent=`준비 ${done.size}/${TASKS.length} 완료`;
+let run=0; /* 화면이 바뀔 때마다 늘어난다. 이전 화면의 타이머를 멈추는 데 쓴다 */
+let songAudio=null;
+const bgm=new Audio('assets/bgm.mp3');bgm.loop=true;let bgmMuted=false,bgmOn=false;
+const bgmVol=()=>{bgm.volume=bgmMuted||(songAudio&&!songAudio.paused&&!songAudio.ended)?0:0.28};
+const stopSong=()=>{if(songAudio){const a=songAudio;songAudio=null;a.pause()}bgmVol()};
+const playSong=()=>{stopSong();const a=songAudio=new Audio('assets/song.mp3');['play','pause','ended'].forEach(ev=>a.addEventListener(ev,bgmVol));a.play().catch(()=>{});bgmVol();return a};
+addEventListener('pointerdown',()=>{if(bgmOn)return;bgmOn=true;bgmVol();bgm.play().catch(()=>{bgmOn=false})},true);
+const bb=document.createElement('button');bb.id='bgmbtn';bb.textContent='🔊';bb.setAttribute('aria-label','배경음악 켜기/끄기');
+bb.onclick=e=>{e.stopPropagation();bgmMuted=!bgmMuted;bb.textContent=bgmMuted?'🔇':'🔊';bgmVol()};
+document.body.appendChild(bb);
+function scene(cls,html){stopSong();run++;$('#screen').classList.remove('full');desk.className=cls;desk.innerHTML=html}
+
+let reactTimer;
+function react(face,text){
+  $('.react')?.remove();clearTimeout(reactTimer);
+  desk.insertAdjacentHTML('beforeend',`<div class="react" role="status">${shin(face)}<span>${esc(text)}</span></div>`);
+  reactTimer=setTimeout(()=>$('.react')?.remove(),2600);
+}
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');react('w',OOPS)}
+
+const memoHTML=text=>`<aside class="memo"><div class="memo-hd">${kang()}강쌤 메모<button aria-label="메모 접기" data-min>－</button></div><p>${esc(text)}</p></aside>`;
+function bindMemo(){const b=$('[data-min]');b.onclick=e=>{e.stopPropagation();const m=$('.memo');m.classList.toggle('min');b.textContent=m.classList.contains('min')?'＋':'－'}}
+
+/* ---- 1. 신쌤 컴퓨터 ---- */
+function intro(){
+  here='intro';
+  setOwner('신쌤');$('#progress').textContent='';setClock('08:00');
+  scene('wall-shin',`<div class="hero"><p>K-MOOC 'AI 기반 학습 콘텐츠 개발' 미리 해보기</p><h1 class="jua">20년차 선생님의<br>AI 하루</h1><p>클릭만으로 진행돼요. 시간 제한은 없어요.</p></div>
+  <button class="noti">${kang(1)}<span><b>카카오톡 · 강쌤</b><br>선생님 죄송해요 ㅠㅠ<br><small>눌러서 확인하기</small></span></button>`);
+  $('.noti').onclick=()=>chat([
+    ['kang','선생님 죄송해요 ㅠㅠ 저 계단에서 넘어져서 지금 병원 가는 중이에요',1],
+    ['shin','어, 교무부장님한테 들었어.. 괜찮아?'],
+    ['kang','발목을 삔 정도래요. 그런데 1시간 뒤 1교시 수업은 못 들어갈 것 같아서, 선생님 6교시랑 바꾸기로 했대요… 정말 죄송해요',1],
+    ['shin','수업은 걱정 말고, 잘 치료받고 와.'],
+    ['think','(수업 내용은 다 짜 놨는데… 자료는 아직 하나도 못 만들었어. 1시간 안에 어떡하지?)'],
+    ['kang','제 컴퓨터에 AI 도구들 깔려 있어요. 그거 쓰셔도 돼요!',2],
+    ['shin','AI 도구는 한 번도 안 써 봤는데… 그래, 해 볼게.'],
+  ],'강쌤 컴퓨터 켜기 ▶',()=>pickTool(0));
+}
+
+/* ---- 카톡: 강쌤 말은 저절로 오고, 신쌤 말은 눌러서 보낸다 ---- */
+function chat(script,doneLabel,after){
+  desk.insertAdjacentHTML('beforeend',`<section class="talk"><div class="talk-hd">${kang()}강쌤</div><div class="log" aria-live="polite"></div><div class="reply"></div></section>`);
+  $('.noti')?.remove();$('.hero')?.remove();
+  const log=$('.log'),reply=$('.reply');let i=0;
+  const add=(who,text,face)=>{log.insertAdjacentHTML('beforeend',who==='think'?`<div class="think">${esc(text)}</div>`:who==='shin'?`<div class="msg me"><p>${esc(text)}</p>${shin()}</div>`:`<div class="msg">${kang(face)}<p>${esc(text)}</p></div>`);log.scrollTop=log.scrollHeight};
+  const button=(label,fn)=>{reply.innerHTML=`<button>${esc(label)}</button>`;const b=reply.firstChild;b.onclick=()=>{reply.innerHTML='';fn()};b.focus({preventScroll:true})};
+  const next=()=>{
+    if(i>=script.length){if(doneLabel)button(doneLabel,after);else after();return}
+    const [who,text,face]=script[i++];
+    if(who==='shin')button(text,()=>{add(who,text);next()});
+    else setTimeout(()=>{add(who,text,face);next()},800);
+  };next();
+}
+
+/* ---- 2. 강쌤 컴퓨터 바탕화면 ---- */
+function desktop(memo){
+  setOwner('강쌤');setProgress();
+  const icons=[...TASKS,...DECOYS].sort((a,b)=>a.tool.localeCompare(b.tool,'ko'));
+  scene('wall-kang',`<div class="icons">${icons.map(k=>`<button class="icon" data-tool="${k.id}"><i style="background:${k.color}">${k.short}</i>${esc(k.tool)}</button>`).join('')}</div>
+  <section class="win"><div class="win-hd">W　1교시_수업준비.docx</div><div class="win-bd"><h2>수업 준비물</h2>${TASKS.map((k,n)=>`<button class="item ${linked.has(k.id)?'ok':''}" disabled><span>${done.has(k.id)?'✅':n+1+'.'} ${esc(k.item)}${k.stage?` <small>(${k.stage})</small>`:''}</span><span>${linked.has(k.id)?'→ '+esc(k.tool):''}</span></button>`).join('')}</div></section>${memo?memoHTML(memo):''}`);
+  if(memo)bindMemo();
+}
+
+/* ---- 3. 도구 고르기: 미션마다 어두운 화면에 도구 8개 ---- */
+const PICKS=['그럼 수업 구성부터 짜야겠지?','이제 수업 자료, PPT가 필요하겠네.','도입에 틀어 줄 짧은 영상이 있으면 좋겠는데…','마무리엔 다 같이 부를 노래가 있으면 좋겠다.','마지막으로, 이해했는지 확인할 퀴즈!'];
+const HINTS={
+  plan:'온라인 협업 게시판이에요. 수업 계획안뿐 아니라 토론 게시판, 학생 의견·자료 모으기에도 쓸 수 있어요.',
+  ppt:'주제만 알려 주면 슬라이드 초안을 만들어 줘요. 수업 PPT뿐 아니라 문서, 웹페이지로도 만들 수 있어요.',
+  video:'글을 쓰면 자막과 장면을 붙여 영상으로 만들어 줘요. 도입 영상뿐 아니라 설명·안내 영상에도 쓸 수 있어요.',
+  song:'분위기만 적으면 노래를 만들어 줘요. 마무리 노래뿐 아니라 배경음악, 외우기 쉬운 노래에도 쓸 수 있어요.',
+  quiz:'게임처럼 푸는 퀴즈를 만들어요. 확인 퀴즈뿐 아니라 복습 게임, 학생별 피드백에도 쓸 수 있어요.',
+  canva:'디자인 도구예요. 포스터, 카드뉴스, 학습지처럼 눈에 띄는 자료를 꾸밀 때 쓰기 좋아요.',
+  trans:'글을 다른 언어로 옮겨 줘요. 외국어 자료를 읽거나 안내문을 번역할 때 쓸 수 있어요.',
+  cal:'약속과 할 일을 정리해 줘요. 일정 관리에는 좋지만 수업 자료를 만드는 도구는 아니에요.'};
+function pickTool(n){
+  const k=TASKS[n];
+  here=k.id;
+  desktop(null);setClock(n?TASKS[n-1].time:'08:05');
+  const icons=[...TASKS,...DECOYS].sort((a,b)=>a.tool.localeCompare(b.tool,'ko'));
+  desk.insertAdjacentHTML('beforeend',`<div class="pick" role="dialog" aria-label="도구 고르기"><div class="pick-say">${shin()}<p>${esc(PICKS[n])}</p></div>
+  <p class="pick-need">지금 필요한 것: <b>${esc(k.item)}</b>${k.stage?` (${esc(k.stage)})`:''}</p>
+  <div class="pick-main"><div class="pick-grid">${icons.map(t=>`<button class="pick-ic ${linked.has(t.id)?'used':''}" data-p="${t.id}"><i style="background:${t.color}">${t.short}</i>${esc(t.tool)}</button>`).join('')}</div>
+  <div class="pick-hint" aria-live="polite"><p>도구를 눌러 보세요. 어떤 도구인지 알려 드려요.</p></div></div></div>`);
+  let sel=null;
+  $$('[data-p]').forEach(b=>b.onclick=()=>{
+    sel=b.dataset.p;const t=icons.find(x=>x.id===sel);
+    $$('[data-p]').forEach(x=>x.classList.toggle('sel',x===b));
+    $('.pick-hint').innerHTML=`<p><b>${esc(t.tool)}</b> · ${esc(HINTS[sel])}</p><button class="ok" data-ok>이걸로 할래요</button>`;
+    $('[data-ok]').onclick=()=>{
+      if(sel===k.id){linked.add(k.id);practice(n);return}
+      $('.pick-hint').innerHTML=`<p class="no">음, ${esc(k.item)}에는 ${esc(t.tool)} 말고 다른 도구가 더 맞을 것 같아요. 다시 골라 볼까요?</p>`;
+      b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+    };
+  });
+}
+
+/* ---- 안내 말풍선: 눌러야 할 곳 옆에 붙인다 ---- */
+let coached=null,nudgeT;
+function coach(el,text){
+  $('.coach')?.remove();coached={el,text,nudge:false};
+  el.classList.add('target');el.scrollIntoView({block:'nearest',inline:'nearest'});
+  desk.insertAdjacentHTML('beforeend',`<div class="coach"><i class="spot"></i><i class="hand">👆</i><span>${esc(text)}</span></div>`);
+  place();
+  /* 결과물을 구경할 시간을 주려고 12초 동안은 가만히 둔다. 그래도 안 누르면 더 크게 알려 준다 */
+  clearTimeout(nudgeT);nudgeT=setTimeout(()=>{if(coached&&coached.el.isConnected&&$('.coach')){coached.nudge=true;place()}},12000);
+}
+function place(){
+  const c=$('.coach');if(!c||!coached?.el.isConnected)return;
+  const d=desk.getBoundingClientRect(),r=coached.el.getBoundingClientRect(),gap=38;
+  let x=r.left-d.left,y=r.bottom-d.top+gap,side='below';
+  if(y+c.offsetHeight>d.height){y=r.top-d.top-c.offsetHeight-gap;side='above'}
+  if(y<0){side='right';x=r.right-d.left+16;y=Math.max(8,r.top-d.top)}
+  const cx=Math.max(8,Math.min(x,d.width-c.offsetWidth-8)),cy=Math.max(8,Math.min(y,d.height-c.offsetHeight-8));
+  c.style.left=cx+'px';c.style.top=cy+'px';
+  c.className='coach '+side+(coached.nudge?' nudge':'');
+  /* 눌러야 할 곳만 밝게 남기는 스포트라이트와 손가락 */
+  const ox=r.left-d.left-cx,oy=r.top-d.top-cy,pad=4,spot=c.querySelector('.spot'),hand=c.querySelector('.hand');
+  spot.style.cssText=`left:${ox-pad}px;top:${oy-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px`;
+  const hs=hand.offsetHeight||36,up=(r.bottom-d.top+hs>d.height);
+  hand.textContent=up?'👇':'👆';
+  hand.style.left=(ox+Math.min(r.width-hs*.6,Math.max(r.width/2-hs*.4,0)))+'px';
+  hand.style.top=(up?oy-hs-2:oy+r.height-hs*.25)+'px';
+}
+addEventListener('resize',place);
+
+/* ---- Gamma 화면 (강의 캡처 그대로) ---- */
+const GI={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',stack:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M6 6h12M8 3h8"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 5a3 3 0 0 1 0 6M18 14c2.5.6 3.5 2.6 3.5 5"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+ spark:'<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>',folder:'<path d="M3 6h6l2 2h10v11H3z"/>',bolt:'<path d="M13 3 5 13h6l-1 8 8-11h-6z"/>',book:'<path d="M3 5h7l2 2 2-2h7v14h-7l-2 1-2-1H3z"/>',
+ palette:'<path d="M12 3a9 9 0 1 0 0 18c2 0 1-3 3-3h3c5 0 3-15-6-15z"/><path d="M8 9h.1M13 7h.1M7 14h.1"/>',font:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 16 4-9 4 9M10 13h4"/>',
+ trash:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',send:'<path d="m3 11 18-8-8 18-2-8z"/>',chev:'<path d="m6 9 6 6 6-6"/>',imp:'<path d="M7 3h11v18H7v-5M3 12h10M10 9l3 3-3 3"/>',bell:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',person:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 19c1-3 3-4 5.500-4s4.500 1 5.500 4"/>',star:'<path d="m12 4 2.500 5 5.500.8-4 3.900 1 5.500-5-2.600-5 2.600 1-5.500-4-3.900 5.500-.8z"/>',
+ grid:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',list:'<path d="M4 6h16M4 12h16M4 18h16"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ home:'<path d="m3 11 9-8 9 8M5 10v10h14V10"/>',back:'<path d="M20 12H4M10 6l-6 6 6 6"/>',web:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/>',doc:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+ size:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',lang:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="m7 15 2.500-6 2.500 6M8 13h3M15 9v6M14 11h4"/>',
+ flask:'<path d="M9 3h6M10 3v6l-5 10h14l-5-10V3"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v1h6v-1a6 6 0 0 0-3-11z"/>',box:'<path d="M4 8h16v12H4zM4 8l2-4h12l2 4M10 12h4"/>',
+ scale:'<path d="M12 4v16M6 20h12M4 7h16M4 7l-2 6h6zM20 7l-2 6h6"/>',cycle:'<path d="M7 7h9l-2-3M17 17H8l2 3M5 15l-2-4 4-1M19 9l2 4-4 1"/>',ufo:'<ellipse cx="12" cy="14" rx="9" ry="4"/><path d="M8 12a4 4 0 0 1 8 0"/>',
+ shuffle:'<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',link:'<path d="M9 15l6-6M10 7l2-2a4 4 0 0 1 6 6l-2 2M14 17l-2 2a4 4 0 0 1-6-6l2-2"/>'};
+const gi=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${GI[n]}</svg>`;
+const at=(x,y,w,h)=>`left:${x}px;top:${y}px;${w?`width:${w}px;`:''}${h?`height:${h}px;`:''}`;
+const gtext=(x,y,html,extra='')=>`<div style="${at(x,y)}white-space:nowrap;${extra}">${html}</div>`;
+const gstars=[[140,140],[455,95],[1575,170],[1715,260],[170,290],[1300,15],[60,520]].map(([x,y])=>`<span class="gstar" style="${at(x,y)}">✦</span>`).join('');
+const selects=(xs,y)=>[['','8개 카드'],['size','기본'],['lang','한국어']].map(([ic,n],i)=>`<button class="gbtn gsel" style="${at(xs[i][0],y,xs[i][1],41)}"><span>${ic?gi(ic)+' ':''}${n}</span>${gi('chev')}</button>`).join('');
+
+function gammaHome(){
+  const nav=[['stack','Gammas',185,1],['users','공유됨',232],['globe','사이트',279],['spark','AI 이미지',326],['folder','AI윤리',442],['folder','AI윤리_협업',489],['bolt','템플릿',563],['book','영감',610],['palette','테마',657],['font','사용자 지정 글꼴',704],['trash','휴지통',751],['gear','설정 및 멤버',828],['chat','지원팀에 문의',871],['send','피드백 공유',914]];
+  const titles=['2025학년도 학부모 총회에 오신 것을 환영합니다','초·중·고 수업에서 널리 사용되는 수업 활동 지원 도구','시각화 도구로 마인드맵 만들기','2025학년도 학부모 총회','수업 슬라이드','3학년 진로 질문지','3학년 진로 질문지','학급 회의 질문지','Wrap-up: 교육적 성찰과 실천','AI 교육의 혁신적인 솔루션'];
+  const tints=['#d9d6d8','#cfe3c8','#f3e2b8','#f2b477','#bcd3ee','#e9e6e2','#3a3f4a','#eef0f2','#e8c79a','#cfe8b8'];
+  return `<div class="gside"></div>
+   <i class="gav" style="${at(31,23,42,42)}">강</i>${gtext(84,18,"<b>강쌤's Workspace</b>")}${gtext(86,49,'<b>FREE</b>','font-size:15px;background:#f0edef;border-radius:4px;padding:0 4px')}${gtext(330,30,gi('chev'),'font-size:28px')}
+   <div class="gbtn" style="${at(20,102,340,51)}justify-content:flex-start;padding:0 14px;color:#9a949c">${gi('search')} 이동<span style="margin-left:auto;font-size:18px;background:#f3f1f2;border-radius:6px;padding:0 8px">Ctrl+K</span></div>
+   ${nav.map(([ic,n,y,on])=>`<div class="gnav ${on?'on':''}" style="${at(20,y)}">${gi(ic)}${n}</div>`).join('')}
+   ${gtext(26,396,'폴더','color:#7a747c')}${gtext(309,394,'＋','width:32px;height:32px;line-height:32px;text-align:center;background:#fff;border-radius:50%;box-shadow:0 1px 5px #0003')}
+   <div class="gline" style="${at(20,547)}"></div><div class="gline" style="${at(20,814)}"></div>
+   ${gtext(438,33,gi('stack')+'&nbsp; <b>Gammas</b>','font-size:29px')}
+   <button class="gbtn gpri new" style="${at(438,89,219,52)}"><b>＋ 새로 만들기</b><span style="font-size:17px;background:#c04be0;border-radius:4px;padding:0 5px">AI</span></button>
+   <button class="gbtn" style="${at(668,89,296,52)}"><b>＋ 빈 문서에서 새로 만들기</b></button><button class="gbtn" style="${at(964,89,52,52)}">${gi('chev')}</button>
+   <button class="gbtn" style="${at(1028,89,186,52)}"><b>${gi('imp')} 가져오기</b> ${gi('chev')}</button>
+   ${gtext(1495,18,'✦ 무제한 AI 이용하기','color:#7a1fb0')}${gtext(1710,18,gi('stack')+' 155 크레딧')}${gtext(1858,18,gi('bell'),'font-size:28px')}<i class="gav" style="${at(1910,15,39,39)}">${kang()}</i>
+   ${gtext(456,169,gi('stack')+' 모두')}${gtext(551,165,gi('clock')+' <b>최근에 본 항목</b>','color:#2f14b8;background:#eae6ff;border-radius:8px;padding:4px 16px')}${gtext(763,169,gi('person')+' 생성자: 나')}${gtext(920,169,gi('star')+' 즐겨찾기')}
+   ${gtext(1668,169,'⇅')}<div style="${at(1715,163,214,45)}background:#eae7e9;border-radius:10px"></div><div class="gbtn" style="${at(1719,166,113,39)}">${gi('grid')} <b>그리드</b></div>${gtext(1848,169,gi('list')+' 목록')}
+   ${titles.map((t,i)=>`<div class="gcard" style="${at([438,743,1047,1352,1657][i%5],i<5?240:612)}"><div class="gthumb" style="background:linear-gradient(90deg,${tints[i]} 40%,${i===6?'#14161c':'#fff'} 40%);${i===6?'color:#fff':''}">${esc(t.split(' ').slice(0,4).join(' '))}</div><h4>${esc(t)}</h4><span class="glock">${gi('lock')} 비공개</span><div class="gby"><i class="gav" style="width:31px;height:31px">${kang()}</i><div>생성자: 나<br><span style="color:#8a848c">마지막 조회: ${[4,6,7,10,17,29,29,29,30,30][i]}${i<3?'분':'일'} 전</span></div></div></div>`).join('')}`;
+}
+
+function gammaStart(){
+  const lines=(x,y,n,c)=>Array.from({length:n},(_,i)=>`<path d="M${x} ${y+i*19}q6-6 12 0t12 0 12 0 12 0 12 0" stroke="${c}" stroke-width="5" fill="none"/>`).join('');
+  const art=[`<svg viewBox="0 0 317 210"><rect width="317" height="210" fill="#fbd3e0"/><path d="M38 28Q158 70 272 24V182Q158 140 38 184Z" fill="#fff0f6"/><path d="m68 108 24-24" stroke="#f08cb4" stroke-width="7"/>${lines(122,80,3,'#f39cc0')}</svg>`,
+   `<svg viewBox="0 0 383 258"><rect width="383" height="258" fill="#d5ccff"/><path d="M192 0l14 70 40-60-12 72 62-44-42 62 74-18-66 40 76 12-76 14 66 40-74-18 42 62-62-44 12 72-40-60-14 70-14-70-40 60 12-72-62 44 42-62-74 18 66-40-76-14 76-12-66-40 74 18-42-62 62 44-12-72 40 60z" fill="#b9acfb"/><rect x="42" y="95" width="300" height="68" fill="#fff"/><path d="m74 108 6 16 16 6-16 6-6 16-6-16-16-6 16-6z" fill="#8f7cf0"/><path d="M120 140q14-30 24-8t24-10q10-8 14 8t30-12 20 8 26-12" stroke="#8f7cf0" stroke-width="7" fill="none"/></svg>`,
+   `<svg viewBox="0 0 317 210"><rect width="317" height="210" fill="#d9bdfb"/><path d="M0 40h200a70 70 0 0 1 0 130H0Z" fill="#e9d8ff"/><rect x="80" y="58" width="160" height="98" fill="#fff"/><path d="m232 50 5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="#8f7cf0"/>${lines(98,82,1,'#a08cf0')}${lines(98,108,3,'#a08cf0')}${lines(164,108,3,'#a08cf0')}</svg>`];
+  const way=(i,x,y,w,h,rot,title,desc,extra)=>`<button class="gway" data-way="${i}" style="${at(x,y,w,h)}transform:rotate(${rot}deg)">${art[i]}<b>${title}</b><small>${desc}</small>${extra}</button>`;
+  const arrow=(t,y)=>`<span style="position:absolute;right:20px;bottom:${y}px;font-size:24px;color:#2a0fc0;font-weight:700">${t}</span>`;
+  return `${gstars}<button class="gbtn" style="${at(16,20,83,40)}">${gi('home')} <b>홈</b></button>
+   ${gtext(0,132,'<b>AI로 만들기</b>','width:2000px;text-align:center;font-size:60px;font-family:serif')}${gtext(0,224,'어떻게 시작하시겠어요?','width:2000px;text-align:center;font-size:27px')}
+   ${way(0,458,340,317,373,-1.3,'텍스트로 붙여넣기','노트, 개요 또는 기존 콘텐츠에서 만들기',arrow('→',20))}
+   ${way(2,1225,342,317,407,1.3,'파일 또는 URL 가져오기','기존 문서, 프레젠테이션 또는 웹 페이지 개선',arrow('→',20))}
+   ${way(1,809,282,383,456,0,'생성','몇 초 만에 한 줄 프롬프트에서 만들기',arrow('계속 →',24)+'<span style="position:absolute;left:12px;top:208px;background:#b5f0e2;border-radius:8px;padding:2px 12px;font-weight:700">⚡ 인기</span>')}
+   ${gtext(0,862,'<b>최근 프롬프트</b>','width:2000px;text-align:center;font-size:31px')}<div style="${at(578,938,845,60)}background:#fff;border-radius:12px"></div>`;
+}
+
+function gammaTopic(){
+  const ex=[['flask','과학 박람회 프로젝트<br>안내'],['bulb','콘텐츠 제작을 위한 브<br>레인스토밍 및 새로운<br>아이디어 내기'],['box','새로운 패키징 디자인을<br>위한 시각적 콘셉 개발'],
+    ['scale','고객이 정보에 입각한<br>결정을 내릴 수 있도록<br>법률, 재무 또는 기술 문<br>제 조언과 지침을 제공.'],['cycle','패션 업계의 지속가능성<br>관행에 대한 패널 토론'],['ufo','회의론자들을 위한<br>UFO 역사 프레젠테이<br>션']];
+  return `${gstars}<button class="gbtn" style="${at(14,17,101,42)}">${gi('back')} <b>뒤로</b></button>
+   ${gtext(0,50,'<b>생성</b>','width:2000px;text-align:center;font-size:62px')}${gtext(0,148,'오늘은 무엇을 만들고 싶으신가요?','width:2000px;text-align:center;font-size:27px')}
+   ${[['stack','프레젠테이션',653],['web','웹 페이지',824],['doc','문서',995]].map(([ic,n,x],i)=>`<button class="gbtn gm-kind" data-kind="${i}" style="${at(x,206,i?157:159,92)}">${gi(ic)}<span>${n}</span></button>`).join('')}
+   ${selects([[508,165],[686,193],[892,195]],340)}
+   <button class="gm-input" style="${at(506,402,964,86)}">무엇을 만들지 설명하세요</button>
+   <div style="${at(506,538,400,1)}background:#e3cbd0"></div><div style="${at(1070,538,400,1)}background:#e3cbd0"></div>${gtext(0,522,'프롬프트 예시','width:2000px;text-align:center;color:#8b8288')}
+   ${ex.map(([ic,t],i)=>`<button class="gex" style="${at([508,833,1159][i%3],i<3?588:730,309,i<3?124:142)}">${gi(ic)}<span>${t}</span><em>+</em></button>`).join('')}
+   <button class="gbtn" style="${at(931,895,115,51)}">${gi('shuffle')} <b>섞기</b></button>`;
+}
+
+function gammaMaking(){
+  return `<div style="${at(0,0,2000,62)}background:#fff;border-bottom:1px solid #eee"></div>${gtext(20,15,gi('home')+'&nbsp;&nbsp; ›&nbsp; <span style="color:#8a848c">Untitled</span>')}
+   <div style="${at(745,10,507,60)}background:#f5f2f0;border-radius:6px;text-align:center;line-height:60px;white-space:nowrap">◌ <b>AI로 생성:</b> 생성이 진행되는 동안 이 탭을 닫지 마세요.</div>
+   ${gtext(1405,14,gi('palette')+' 테마')}${gtext(1512,14,gi('link')+' 공유')}<div class="gbtn gpri" style="${at(1608,10,208,42)}">▶ <b>프레젠테이션</b> ${gi('chev')}</div>${gtext(1836,14,'✦')}${gtext(1888,14,'···')}<i class="gav" style="${at(1931,11,41,41)}">${kang()}</i>
+   <div class="gslide" style="${at(320,101,1530,575)}"><div><h2>AI 생성물,<br>무엇을 근거로<br>믿을 것인가</h2><p id="gkt"></p></div><div class="gimg"><span>✦</span></div></div>
+   ${[[336,'⋮'],[367,'◐⌄'],[427,'✦⌄'],[1788,'▤']].map(([x,t])=>`<div class="gbtn gtool" style="${at(x,119)}">${t}</div>`).join('')}
+   <div style="${at(5,465,217,145)}background:#fff;border-radius:10px;box-shadow:0 3px 12px #0001"></div>${gtext(24,478,gi('grid')+'&nbsp;&nbsp;&nbsp;'+gi('list'))}${gtext(188,478,'✕')}<div id="gkthumbs" style="${at(13,520,201)}"></div>
+   <div style="${at(1924,246,59,526)}background:#fff;border-radius:10px;box-shadow:0 3px 12px #0001;color:#2a0fc0;display:grid;justify-items:center;align-items:center;font-size:30px">${['search','stack','web','font','size','grid','web','list','doc'].map(gi).join('')}</div>
+   ${gtext(1945,900,'100%','font-size:18px;background:#fff;border-radius:20px;padding:2px 10px')}`;
+}
+
+/* 슬라이드 그림: 실제 생성 이미지 대신 직접 그린 것 */
+/* 슬라이드 그림: 직접 그린 SVG. 순서는 SLIDES와 같다 */
+const slideArt=i=>{
+  const O='stroke="#2a262c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
+  const face=(x,y,r,fill)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${O}/><circle cx="${x-r*.35}" cy="${y-r*.1}" r="4" fill="#2a262c"/><circle cx="${x+r*.35}" cy="${y-r*.1}" r="4" fill="#2a262c"/><path d="M${x-r*.35} ${y+r*.35}q${r*.35} ${r*.3} ${r*.7} 0" fill="none" ${O}/>`;
+  const txt=(x,y,s,t,fill='#2a262c')=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="900" text-anchor="middle" fill="${fill}">${t}</text>`;
+  const lens=(x,y)=>`<circle cx="${x}" cy="${y}" r="36" fill="#cfe8ff99" ${O}/><path d="M${x+26} ${y+26}l30 30" fill="none" stroke="#2a262c" stroke-width="12" stroke-linecap="round"/>`;
+  const art=[
+   ['#dbe9fb',`<rect x="35" y="30" width="140" height="130" rx="10" fill="#fff" ${O}/>${face(105,85,34,'#ffdcc2')}<path d="M55 160q50 -50 100 0" fill="#8f7cf0" ${O}/>${lens(165,120)}${txt(208,60,54,'?','#e0574f')}`],
+   ['#f8dde8',`${face(120,100,66,'#ffdcc2')}<path d="M120 34a66 66 0 0 1 0 132z" fill="#c9bdf8" ${O}/><path d="M128 70h44M128 96h54M128 122h48M128 148h30M146 44v112" fill="none" stroke="#6b57d6" stroke-width="3"/><circle cx="144" cy="93" r="5" fill="#2a262c"/><path d="M196 30l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6z" fill="#ffd34d" ${O}/>`],
+   ['#e2f1df',`${face(80,95,52,'#bfe8c8')}<g transform="translate(0 8)"><circle cx="166" cy="105" r="52" fill="#ffc3bd" ${O}/><circle cx="148" cy="100" r="4"/><circle cx="184" cy="100" r="4"/><path d="M148 132q18 -18 36 0" fill="none" ${O}/><path d="M136 82l20 8M196 82l-20 8" fill="none" ${O}/></g>`],
+   ['#fbeec5',`<path d="M62 185v-55l-22 -34c-8 -14 10 -24 20 -12l12 16V42c0 -15 20 -15 20 0v44V26c0 -15 20 -15 20 0v60V34c0 -15 20 -15 20 0v54V46c0 -15 20 -15 20 0v54V70c0 -15 20 -15 20 0v55l-18 60z" fill="#ffdcc2" ${O}/>${lens(176,130)}${txt(122,162,40,'6?','#e0574f')}`],
+   ['#e8e0fc',`<rect x="30" y="34" width="132" height="112" rx="8" fill="#fff" ${O}/><path d="M40 132l34 -42 26 28 20 -22 32 36z" fill="#8fc39a" ${O}/><circle cx="130" cy="64" r="14" fill="#ffd34d" ${O}/><circle cx="176" cy="132" r="42" fill="#fff" ${O}/>${txt(176,151,56,'©','#6b57d6')}<path d="M180 72l28 -44 18 12 -28 44 -20 10z" fill="#ffb25c" ${O}/>`],
+   ['#fde3d2',`<rect x="45" y="85" width="100" height="82" rx="22" fill="#cfd6e6" ${O}/><circle cx="75" cy="120" r="10" fill="#fff" ${O}/><circle cx="115" cy="120" r="10" fill="#fff" ${O}/><path d="M76 148h40M95 85V62" fill="none" ${O}/><circle cx="95" cy="56" r="8" fill="#e0574f" ${O}/><path d="M132 20h86a12 12 0 0 1 12 12v44a12 12 0 0 1 -12 12h-52l-24 18 6 -18h-16a12 12 0 0 1 -12 -12V32a12 12 0 0 1 12 -12z" fill="#fff" ${O}/>${txt(175,70,44,'!?','#e0574f')}`],
+   ['#d8efed',`<path d="M24 34h104a14 14 0 0 1 14 14v46a14 14 0 0 1 -14 14H70l-30 24 8 -24H24a14 14 0 0 1 -14 -14V48a14 14 0 0 1 14 -14z" fill="#bfe8c8" ${O}/>${txt(76,86,40,'찬성')}<path d="M112 98h104a14 14 0 0 1 14 14v44a14 14 0 0 1 -14 14h-22l8 22 -30 -22h-60a14 14 0 0 1 -14 -14v-44a14 14 0 0 1 14 -14z" fill="#ffc3bd" ${O}/>${txt(164,148,40,'반대')}`],
+   ['#eceaf4',`<rect x="55" y="28" width="130" height="152" rx="12" fill="#fff" ${O}/><rect x="92" y="16" width="56" height="24" rx="8" fill="#8f7cf0" ${O}/>${[68,104,140].map(y=>`<path d="M74 ${y}l10 10 18 -20" fill="none" stroke="#4caf7a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M116 ${y+2}h48" fill="none" ${O}/>`).join('')}`]][i];
+  return `<svg viewBox="0 0 240 200" preserveAspectRatio="xMidYMid meet" style="background:${art[0]}">${art[1]}</svg>`};
+
+function gammaDone(){
+  const title='AI 생성물, 무엇을 근거로 믿을 것인가';
+  return `<div style="${at(0,0,2000,62)}background:#fff;border-bottom:1px solid #eee"></div>${gtext(20,15,gi('home')+'&nbsp;&nbsp; ›&nbsp; <span style="color:#8a848c">'+title+'</span>')}
+   ${gtext(1405,14,gi('palette')+' 테마')}${gtext(1512,14,gi('link')+' 공유')}<div class="gbtn gpri" style="${at(1608,10,208,42)}">▶ <b>프레젠테이션</b> ${gi('chev')}</div>${gtext(1838,14,'✦','color:#2a0fc0')}
+   <button class="gbtn" data-more aria-label="더 보기" style="${at(1878,8,54,46)}"><b>···</b></button><i class="gav" style="${at(1945,11,41,41)}">${kang()}</i>
+   <div class="ged-main">${SLIDES.map(([t,,body],i)=>`<div class="ged-slide"><h2>${t}</h2>${body}${ADDS.filter(x=>x[0]===i).map(x=>`<p class="snote">📌 ${esc(x[1])}</p>`).join('')}<span class="sart">${slideArt(i)}</span></div>`).join('')}</div>
+   <div style="${at(8,72,224)}bottom:8px;background:#fff;border-radius:10px;box-shadow:0 3px 12px #0001;overflow:hidden">
+    <div style="display:flex;justify-content:space-between;padding:8px 24px">${'<span>'+gi('grid')+'&nbsp;&nbsp;&nbsp;'+gi('list')+'</span>'}<span>✕</span></div>
+    ${SLIDES.map(([t],i)=>`<div class="gthm ${i?'':'on'}">${slideArt(i)}<b>${t.split(':')[0]}</b><i>${i+1}</i></div>`).join('')}</div>
+   <div style="${at(1932,246,59,526)}background:#fff;border-radius:10px;box-shadow:0 3px 12px #0001;color:#2a0fc0;display:grid;justify-items:center;align-items:center;font-size:30px">${['search','stack','web','font','size','grid','web','list','doc'].map(gi).join('')}</div>`;
+}
+const gammaMenu=()=>`<div class="gmenu" style="${at(1515,64,413)}">
+  <div style="padding:0 20px 8px">AI 생성물, 무엇을 근거로 믿을 것인가<br><span style="color:#8a848c;font-size:20px">작성자: 강쌤</span></div><hr>
+  <button>↺ 실행 취소<kbd>Ctrl+Z</kbd></button><button>${gi('clock')} 버전 기록...</button><button>${gi('send')} 소스 프롬프트 보기</button><button>${gi('palette')} 로고, 색상, 글꼴...</button><button>${gi('gear')} 페이지 설정...</button>
+  <button data-export style="background:#f4f2f3">${gi('doc')} 내보내기...</button><hr><button>${gi('chat')} 댓글</button><button>${gi('list')} 분석</button><button>${gi('globe')} 사이트에 게시</button><button>${gi('stack')} 이 gamma 복제</button><button style="color:#c2333f">${gi('trash')} 이 gamma 삭제</button></div>`;
+
+/* 눌러야 할 버튼, 입력, 개요 수정을 단계별로 */
+function gamma(st,k,body,next,mine){
+  const prompt=k.steps.find(x=>x.v==='topic').text;
+  const paint=(cls,html)=>{body.innerHTML=`<div class="gx ${cls}">${html}</div>`;fitGamma()};
+  const only=sel=>{const t=body.querySelector(sel);body.onclick=e=>{const b=e.target.closest('button');if(b)b===t?next():shake(b)};coach(t,st.ask)};
+  body.scrollTop=0;
+  if(st.v==='home'){paint('ghome',gammaHome());only('.new');return}
+  if(st.v==='start'){paint('gpink',gammaStart());only('[data-way="1"]');return}
+  if(st.v==='kind'||st.v==='topic'){
+    const topic=st.v==='topic';
+    paint('gpink',gammaTopic());
+    if(topic)body.querySelector('[data-kind="0"]').classList.add('on');
+    const input=body.querySelector('.gm-input'),target=topic?input:body.querySelector('[data-kind="0"]');
+    let typing=false;
+    body.onclick=e=>{const b=e.target.closest('button');if(!b||typing)return;if(b!==target)return shake(b);
+      if(!topic)return next();
+      typing=true;input.classList.remove('target');$('.coach')?.remove();input.classList.add('filled');let i=0;
+      const tm=setInterval(()=>{if(mine!==run){clearInterval(tm);return}input.textContent=st.text.slice(0,++i);if(i>=st.text.length){clearInterval(tm);
+        body.querySelector('.gx').insertAdjacentHTML('beforeend',`<button class="gbtn gpri" id="nx" style="position:absolute;${at(850,506,300,60)}"><b>✦ 윤곽선 생성</b></button>`);
+        const x=$('#nx');x.onclick=ev=>{ev.stopPropagation();next()};coach(x,"다 썼어요. '윤곽선 생성'을 눌러요.")}},28)};
+    coach(target,st.ask);return;
+  }
+  if(st.v==='export'){
+    paint('ged',gammaDone());
+    const more=$('[data-more]');
+    body.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+      if(b.hasAttribute('data-export'))return next();
+      if(b!==more||$('.gmenu'))return shake(b);
+      more.classList.remove('target');body.querySelector('.gx').insertAdjacentHTML('beforeend',gammaMenu());
+      coach($('[data-export]'),"'내보내기'를 누르면 파일로 저장돼요.")};
+    coach(more,st.ask);return;
+  }
+  const editing=st.v==='edit';
+  paint('gpink',`${gstars}<button class="gbtn" style="${at(16,18,103,42)}">${gi('back')} <b>뒤로</b></button>
+   ${gtext(0,16,'<b>생성</b>','width:2000px;text-align:center;font-size:28px')}${gtext(515,108,'프롬프트')}${selects([[610,167],[790,195],[998,196]],104)}
+   <div class="gflow" style="padding-top:167px">
+    <div style="background:#fff;border-radius:8px;padding:26px;font-size:24px;min-height:85px">${esc(prompt)}</div>
+    <p style="margin:24px 0 8px">윤곽선</p>
+    <div class="gcards">${SLIDES.map(([title,lines],c)=>`<div class="gm-card" data-card="${c}"><i>${c+1}</i><div><b>${title}</b>${c?`<ul>${lines.map(t=>`<li>${t}</li>`).join('')}${editing?'':ADDS.filter(a=>a[0]===c).map(a=>`<li><span class="gm-fixed">${esc(a[1])} <small><b>✓ 신쌤 추가</b></small></span></li>`).join('')}</ul>`:''}</div></div>`).join('')}</div>
+   </div>
+   <div class="gfoot">${gtext(32,28,gi('stack')+' 195 크레딧','color:#8a848c')}${gtext(714,26,'<b>총 8개 카드</b>','font-size:25px')}
+    <button class="gbtn gpri gm-go" id="g" style="position:absolute;${at(1008,11,436,63)}">✦ 생성</button>
+    ${gtext(1933,18,'?','width:48px;height:48px;line-height:48px;text-align:center;background:#fff;border-radius:50%;box-shadow:0 1px 6px #0003')}</div>`);
+  const make=()=>makeGamma(body,next,mine,paint);
+  if(!editing){$('#g').onclick=make;coach($('#g'),st.ask);return}
+  /* 신쌤이 한마디 하고, 눌러서 내용을 덧붙인다 */
+  desk.insertAdjacentHTML('beforeend',`<div class="say">${shin()}<p>${esc(st.ask)}</p><button>✏️ 내용 추가하기</button></div>`);
+  $('.say button').onclick=()=>{
+    $('.say').remove();let n=0;
+    const add=()=>{
+      if(mine!==run)return;
+      if(n===ADDS.length){react('h','됐다! 우리 반에 딱 맞네.');setTimeout(next,1600);return}
+      const [c,text]=ADDS[n++],card=body.querySelector(`[data-card="${c}"]`);
+      card.querySelector('ul').insertAdjacentHTML('beforeend','<li><span class="gm-fixed"></span></li>');
+      const span=card.querySelector('li:last-child span');card.scrollIntoView({block:'center'});
+      let i=0;
+      const tm=setInterval(()=>{if(mine!==run){clearInterval(tm);return}span.textContent=text.slice(0,++i);
+        if(i>=text.length){clearInterval(tm);span.insertAdjacentHTML('beforeend',' <small><b>✓ 신쌤 추가</b></small>');setTimeout(add,700)}},35);
+    };add();
+  };
+}
+function makeGamma(body,next,mine,paint){
+    $('.coach')?.remove();body.scrollTop=0;body.onclick=null;
+    paint('gmake',gammaMaking());
+    const text='오늘은 AI가 만든 글과 영상을 어디까지 믿을 수 있는지 함께 생각해 봅니다.';
+    let i=0;
+    const tm=setInterval(()=>{if(mine!==run){clearInterval(tm);return}i++;
+      $('#gkt').innerHTML=esc(text.slice(0,i))+' <span class="gtag">✦ AI 생성</span>';
+      const n=Math.min(SLIDES.length,1+Math.floor(i/5));
+      $('#gkthumbs').innerHTML=Array.from({length:Math.min(n,3)},(_,j)=>{const no=n-Math.min(n,3)+j+1;return `<div style="height:${n>1?26:80}px;margin-bottom:3px;background:#fbefe8;border:2px solid #7fa8f0;border-radius:6px;font-size:14px;font-weight:700;padding:0 8px;overflow:hidden">${no}. ${SLIDES[no-1][0].split(':')[0]}</div>`}).join('');
+      if(i>=text.length){clearInterval(tm);setTimeout(next,900)}},70);
+  }
+function fitGamma(){
+  const x=$('.gx'),b=$('.tool-bd');if(!x||!b)return;
+  const z=b.clientWidth/2000;x.style.zoom=z;
+  if(x.classList.contains('ged'))x.style.height=b.clientHeight/z+'px';else x.style.minHeight=Math.max(x.classList.contains('pboard')?1160:x.classList.contains('sn')?1000:954,b.clientHeight/z)+'px';
+}
+addEventListener('resize',()=>{fitGamma();place()});
+
+/* ---- Padlet 화면 (강의 캡처 그대로) ---- */
+const PREC=[['토론 게시판','💬','#f6e7c1',1],['수업 활동 생성','🎭','#fbdcc8',1],['수업 설계','📋','#e3dafb'],['수업 활동 아이디어','✂️','#f6e7c1'],
+ ['사건 연대','🗂️','#e3dafb'],['읽기 목록','📕','#f6e7c1'],['역사적 사건 지도','🗺️','#fbdcc8'],['평가','🗒️','#f5d6e2'],
+ ['기준표','⭐','#f5d6e2'],['맞춤 게시판','⚙️','#fbdcc8']];
+function padletHome(){
+  const tiles=[[850,240,50],[917,240,32],[983,240,50],[1048,240,32],[850,318,30],[917,296,46],[983,318,30],[1048,304,34],[850,374,34],[917,354,62],[983,362,56],[1048,348,68]]
+    .map(([x,y,h])=>`<div style="${at(x,y,58,h)}background:#c22a6c;border:3px solid #1b1b1b"></div>`).join('');
+  return `${gtext(24,18,'🕊️','font-size:26px')}${[['홈',88],['갤러리',157],['배우기',260],['합류하기',363]].map(([n,x])=>gtext(x,19,`<b>${n}</b>`,'color:#ccc;font-size:19px')+gtext(x-30,19,x>88?'/':'','color:#555')).join('')}
+   ${gtext(482,19,'<b>+ 만들기</b>','color:#f0b429;font-size:19px')}${gtext(1794,19,'?','width:26px;height:26px;line-height:24px;text-align:center;border:2px solid #aaa;border-radius:50%;font-size:17px')}
+   <div style="${at(1838,15,106,38)}background:#4a2a12;border-radius:20px;display:flex;align-items:center;justify-content:space-between;padding-left:14px;font-weight:700;font-size:18px">강쌤<i class="gav" style="width:32px;height:32px;margin-right:3px">${kang()}</i></div>
+   ${gtext(23,86,'<b>안녕하세요, 강쌤 님</b><br><span style="color:#bbb">즐거운 월요일입니다!</span>','font-size:20px')}
+   ${gtext(26,180,'✏️&nbsp;&nbsp; <b style="color:#f0b429">처음부터 시작하기</b>')}${gtext(26,238,'✨&nbsp;&nbsp; AI 추천 레시피')}${gtext(26,294,'▦&nbsp;&nbsp;&nbsp; 템플릿')}${gtext(26,351,'⚏&nbsp;&nbsp;&nbsp; 레시피')}
+   ${gtext(333,84,'<b>Padlet 만들기</b>','font-size:40px')}
+   <div class="pbig" style="${at(333,165,791,253)}background:#571237"><b>새 게시판</b><p>담벼락, 캔버스, 타임라인, 격자형, 흐름형, 지도</p><em style="background:#e8497f">예시 보기</em></div>${tiles}
+   <div class="pbig" style="${at(1152,165,791,253)}background:#5e3311"><b>새 샌드박스</b><p>실시간 협업으로 함께 그리고, 만들고, 즐기기</p><em style="background:#e08a4a">예시 보기</em></div>
+   <div style="${at(1669,240,258,178)}background:#1c1c1c;border-radius:14px 14px 0 0;font-size:40px"><span style="position:absolute;left:26px;top:16px;color:#c0392b">▲</span><span style="position:absolute;right:22px;top:26px;color:#4caf50">■</span><i style="position:absolute;left:80px;top:40px;color:#8ab4f8">hello</i><span style="position:absolute;left:40px;top:106px;color:#8e5bd0">●</span><span style="position:absolute;left:166px;top:84px;color:#e08a4a;font-size:56px">★</span></div>
+   ${gtext(343,455,'<b>AI 추천 레시피</b> <small style="border:2px dashed #888;border-radius:6px;padding:0 6px;margin-left:12px">베타</small>')}
+   ${PREC.map(([n,ic,c,isNew],i)=>`<button class="prec" data-rec="${i}" style="position:absolute;${at(333+i%4*407,497+Math.floor(i/4)*103,388,84)}"><i style="background:${c}">${ic}</i>${n}${isNew?'<em>신규</em>':''}</button>`).join('')}
+   ${[2,3].map(i=>`<div style="${at(333+i*407,703,388,84)}background:#1d1d1d;border-radius:14px"></div>`).join('')}
+   ${gtext(343,822,'<b>템플릿</b>')}<div style="${at(339,873,377,81)}background:#2f4f46;border-radius:16px 16px 0 0;overflow:hidden"><div style="margin:14px 44px;height:70px;background:#fff;color:#222;font-size:14px;font-weight:700;text-align:center">1조 개별 의견 &nbsp;·&nbsp; 토론</div></div>`;
+}
+function padletForm(){
+  const label=(y,t,opt)=>gtext(1391,y,`${t}${opt?' <small>옵션</small>':''}`).replace('<div ','<div class="plabel" ');
+  const input=(y,h,name,cls='')=>`<button class="pin ${cls}" data-f="${name}" style="position:absolute;${at(1388,y,596,h)}">눌러서 입력하기</button>`;
+  return `<div style="opacity:.3">${padletHome().replace(/<button/g,'<div').replace(/<\/button>/g,'</div>')}</div>
+   <div class="ppanel" style="${at(1368,0,632)}bottom:0"></div>${gtext(1395,12,'✕','font-size:30px')}
+   ${gtext(1384,8,'<span style="font-size:17px;color:#bbb">AI와 함께 만들기</span><br><b style="font-size:24px">수업 설계 ⌄</b>','width:600px;text-align:center')}${gtext(1888,22,'<small style="border:2px dashed #888;border-radius:6px;padding:0 6px">베타</small>')}
+   ${gtext(1391,72,'학습 목표, 자료, 평가, 숙제를 포함한 자세한 수업 설계를 만드세요.','font-size:17px;color:#bbb')}
+   ${label(110,'제목')}${input(142,48,'title')}
+   ${label(202,'학년')}${['유',1,2,3,4,5,6,7,8,9,10,11,12,'중등후 교육'].map((n,i)=>`<button class="pchip" data-grade="${n}" style="position:absolute;${at(1388+(i%9)*61,234+Math.floor(i/9)*47,i>12?113:50,38)}">${n}</button>`).join('')}
+   ${label(334,'주제 또는 수업 목표')}${input(367,48,'goal')}
+   ${label(428,'맞춰야 할 기준',1)}<div class="pin" style="${at(1388,461,596,48)}">Common Core, TEKS 등</div>
+   ${label(523,'추가 세부정보',1)}${input(560,300,'detail','area')}
+   <button class="pmake" data-make style="position:absolute;${at(1878,882,106,46)}">만들기</button>`;
+}
+function padletBoard(){
+  const xs=[63,402,741,1080,1419];
+  const card=([title,text,art,time])=>`<div class="pcard" ${time?`data-time="${time}"`:''}><b>${title}</b>${art!=null?`<div class="pimg ${art===1?'video':''}">${slideArt(art)}</div>`:''}<p>${text}</p></div>`;
+  return `${gtext(20,14,'<b>Padlet</b>','color:#fff;font-size:24px')}${gtext(82,50,'강쌤 • 1분','color:#fff;font-size:17px')}${gtext(82,70,`<b>${PLAN.board}</b>`,'color:#fff;font-size:30px')}${gtext(82,112,PLAN.sub,'color:#fff;font-size:19px')}
+   <div style="${at(1817,22,85,38)}background:#0004;border-radius:20px;color:#fff;padding-left:20px;font-size:26px">⌕</div><i class="gav" style="${at(1944,24,38,38)}">${kang()}</i>
+   ${['➦','⛶','🔔','▷','⚙','⋯'].map((c,i)=>gtext(1940,88+i*65,c,'width:46px;height:46px;line-height:46px;text-align:center;background:#ffffff30;border-radius:50%;color:#fff')).join('')}
+   ${PLAN.cols.map(([name,cards],i)=>`<div class="phead" style="${at(xs[i],158,292,47)}">${name}</div><div style="${at(xs[i],224,301,38)}background:#0003;border-radius:10px;color:#fff;text-align:center;font-size:26px;line-height:34px">+</div><div class="pcol" style="${at(xs[i],281,301)}">${cards.map(card).join('')}</div>`).join('')}
+   ${gtext(1758,168,'섹션 추가','background:#ffffff35;border-radius:10px;padding:4px 16px;color:#fff;font-size:18px')}
+   ${gtext(8,900,'이 AI 생성 게시판이 마음에 드시나요? 👍 👎','background:#fff;border-radius:12px;padding:8px 16px;font-size:18px')}`;
+}
+function padlet(st,body,next,mine){
+  const paint=(cls,html)=>{body.innerHTML=`<div class="gx ${cls}">${html}</div>`;fitGamma()};
+  body.scrollTop=0;
+  if(st.v==='make'){
+    paint('pdark',padletHome());const t=body.querySelector('[data-rec="2"]');
+    body.onclick=e=>{const b=e.target.closest('button');if(b)b===t?next():shake(b)};coach(t,st.ask);return;
+  }
+  if(st.v==='form'){
+    paint('pdark',padletForm());
+    const form=PLAN.form,el=s=>body.querySelector(s);
+    /* 제목 → 학년 → 목표 → 세부정보 → 만들기 순서 */
+    const order=[['[data-f="title"]',st.ask,form.title],['[data-grade="8"]','중학교 2학년이니까 8을 골라요.'],
+      ['[data-f="goal"]','수업 목표를 적어요.',form.goal],['[data-f="detail"]','원하는 수업 모습을 적어요. 자세할수록 좋아요!',form.detail],['[data-make]',"다 채웠어요! '만들기'를 눌러요."]];
+    let n=0,busy=false;
+    const aim=()=>coach(el(order[n][0]),order[n][1]);
+    body.onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;
+      const [sel,,text]=order[n];if(b!==el(sel))return shake(b);
+      b.classList.remove('target');$('.coach')?.remove();
+      if(sel==='[data-make]'){
+        body.onclick=null;el('.gx').insertAdjacentHTML('beforeend','<div class="pload" style="left:0;top:0;right:0;bottom:0"><i></i>AI가 수업 설계를 만들고 있어요…</div>');
+        setTimeout(()=>{if(mine===run)next()},2200);return;
+      }
+      if(!text){b.classList.add('on');n++;return aim()}
+      busy=true;b.classList.add('filled');let i=0;
+      const tm=setInterval(()=>{if(mine!==run){clearInterval(tm);return}b.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(tm);busy=false;n++;aim()}},25);
+    };
+    aim();return;
+  }
+  /* 완성된 게시판: 신쌤이 45분에 맞춰 시간을 적는다 */
+  body.onclick=null;paint('pboard',padletBoard());
+  desk.insertAdjacentHTML('beforeend',`<div class="say">${shin()}<p>${esc(st.ask)}</p><button>✏️ 시간 적기</button></div>`);
+  $('.say button').onclick=()=>{
+    $('.say').remove();const cards=[...body.querySelectorAll('[data-time]')];let n=0;
+    const add=()=>{
+      if(mine!==run)return;
+      if(n===cards.length){react('h','딱 45분이네!');setTimeout(next,1800);return}
+      const c=cards[n++];c.querySelector('b').insertAdjacentHTML('afterend',`<span class="ptime">⏱ ${c.dataset.time}</span>`);
+      c.scrollIntoView({block:'nearest'});setTimeout(add,650);
+    };add();
+  };
+}
+
+/* ---- Vrew 화면 (강의 캡처 그대로) ---- */
+const VTOPIC="중학교 2학년 'AI와 윤리' 수업을 여는 1분 영상: AI가 만든 교황 사진이 사실처럼 퍼진 사례와 오늘의 탐구 질문 세 가지";
+/* AI가 써 준 대본(제목과 기호가 섞임) → 신쌤이 다듬은 대본 [자막, 그림 번호] */
+const VRAW=['🎬 **AI와 윤리 도입 영상 대본 (1분)**','📌 **[도입 – 20초]**','2023년 3월, 흰 패딩을 입은 교황의 사진이 전 세계로 퍼졌습니다.','수백만 명이 이 사진을 보았지만, 사실은 AI가 만든 이미지였습니다.','📌 **[탐구 질문 – 40초]**','오늘 우리는 세 가지를 살펴봅니다.','진짜 같은 가짜, 딥페이크는 무엇이 문제일까.','AI가 만든 결과물의 주인은 누구일까.','AI가 확신에 차서 틀린 답을 말할 때, 우리는 무엇을 근거로 믿을 수 있을까.'];
+const VCLIPS=[['2023년 3월, 흰 패딩을 입은 교황의 사진이 전 세계로 퍼졌습니다.',0],['수백만 명이 이 사진을 보았지만, 사실은 AI가 만든 이미지였습니다.',1],['여러분이라면, 이 사진을 보고 진짜라고 믿었을까요?',0],['오늘 우리는 세 가지를 살펴봅니다.',7],['진짜 같은 가짜, 딥페이크는 무엇이 문제일까.',1],['AI가 만든 결과물의 주인은 누구일까.',4],['AI가 확신에 차서 틀린 답을 말할 때, 우리는 무엇을 근거로 믿을 수 있을까.',5]];
+const vimg=(i,cls='',style='')=>`<div class="vimg ${cls}" style="${style}">${slideArt(i)}</div>`;
+const vsep=xs=>xs.map(x=>`<i class="vsep" style="left:${x}px"></i>`).join('');
+const vtools=list=>list.map(([x,ic,name])=>`<div class="vtool" style="left:${x}px"><i>${ic}</i>${name}</div>`).join('');
+const vclip=(n,who,words,sub,pic,time,on)=>`<div class="vrow" data-clip="${n}"><div class="vclip ${on?'on':''}"><b>${n}</b><div>
+  <div class="vline"><span class="vwho">${who}</span><span class="vwords">${words.map(w=>`<span class="${w==='[··]'?'vcut':''}">${w}</span>`).join('')}</span></div>
+  <div class="vline">${pic!=null?`<div class="vmini">${slideArt(pic)}</div>`:'<div class="vmini"></div>'}<span style="margin-left:150px">▤</span><span class="${on||who.includes('🗣')?'vsub':''}">${sub}</span></div></div></div>
+  <div class="vside">${vimg(pic??6)}${time}</div></div>`;
+function vrewHome(){
+  return `<div class="vbar" style="${at(0,0,2000,114)}"></div>
+   <button class="vnew" data-new style="${at(32,24,98,84)}"><i>+</i>새로 만들기</button>
+   ${vtools([[177,'🎬','프로젝트 열기'],[294,'▶','재생'],[411,'🔁','비디오 리믹스'],[528,'⏯','화면 비율'],[646,'⤓','프로젝트<br>저장하기'],[743,'🎞','다른 프로젝트로<br>저장하기'],[839,'☁','클라우드에<br>저장하기'],[978,'📤','영상으로<br>내보내기'],[1073,'🧾','다른 형식으로<br>내보내기'],[1193,'🖼','썸네일 생성기'],[1309,'🔗','프리뷰 공유'],[1447,'ℹ','작업 파일 정보']])}${vsep([236,353,470,589,918,1252,1387])}
+   <div class="vimg" style="${at(12,124,545,308)}"><b style="position:absolute;left:26px;top:22px;color:#222;border:2px solid #222;padding:0 4px;font-size:18px">VREW</b><span style="position:absolute;right:50px;top:40px;font-size:170px">🎥</span><div class="vcap" style="font-size:22px">쉽고 편한 영상 편집기, Vrew와 함께 해요!</div></div>
+   <div style="${at(33,457,505,3)}background:#444"></div>${gtext(33,491,'▶&nbsp;&nbsp; 00:00 / 00:17')}${gtext(375,491,'1x&nbsp;&nbsp; 📷&nbsp;&nbsp; #&nbsp;&nbsp; ↔')}
+   <div class="vbox" style="${at(24,565,520,180)}"></div>${gtext(36,575,'<b>클립1</b>')}${gtext(36,628,'▭&nbsp;&nbsp; 비디오')}${gtext(36,700,'♫&nbsp;&nbsp; 감성적으로 시작하고')}
+   ${gtext(66,915,'💬 <b>Vrew 2.11.0 업데이트 소식을 공유드립니다.</b><br>Vrew의 최신 소식을 확인해 보세요!','font-size:18px')}
+   ${gtext(646,206,'♫','width:42px;height:42px;text-align:center;background:#111;border-radius:9px;color:#2cc4e2;font-size:30px;line-height:40px')}
+   <div style="${at(712,206,1200)}">${vclip(1,'🗣 민정',['쉽고','편한','영상','편집기','Vrew와','함께','해요','[··]'],'쉽고 편한 영상 편집기, Vrew와 함께 해요!',null,'00:00 + 3.63초',true)}${vclip(2,'📹 영상편집',['안녕','안녕하세요','[··]'],'안녕 안녕하세요',null,'00:03 + 1.62초')}${vclip(3,'📹 영상편집',['저는','개발자로','일하고','있는','홍길동입니다','[··]'],'저는 개발자로 일하고 있는 홍길동입니다',null,'00:05 + 2.75초')}${vclip(4,'📹 영상편집',['제가','좋아하는','과일은','[··]','복숭아이고','[··]'],'제가 좋아하는 과일은 복숭아이고',null,'00:08 + 2.41초')}${vclip(5,'📹 영상편집',['취미는','유튜브','보기','입니다','[··]'],'취미는 유튜브 보기 입니다',null,'00:10 + 2.20초')}</div>`;
+}
+function vrewModal(){
+  const bg=vrewHome().replace(/<button/g,'<div').replace(/<\/button>/g,'</div>');
+  const notes=Array.from({length:24},(_,i)=>`<i style="position:absolute;left:${14+i%4*42+i%3*6}px;top:${12+Math.floor(i/4)*36}px;width:18px;height:20px;background:${['#f4c542','#e8705a','#ffd86b'][i%3]}"></i>`).join('');
+  return `${bg}<div class="vdim" style="${at(0,0,2000)}bottom:0"></div><div class="vmodal" style="${at(495,101,1008,812)}"></div>
+   ${gtext(534,126,'<b>새로 만들기</b>','font-size:31px')}${gtext(1440,122,'✕','font-size:36px')}
+   <div class="vcard" style="${at(535,204,453,338)}"><div class="vart"><div style="position:absolute;left:18px;top:24px;width:160px;height:100px;border:2px solid #555;background:#222;border-radius:8px;font-size:30px;padding:24px 16px">🎵 🖼</div>
+     <div style="position:absolute;left:34px;top:100px;width:116px;height:82px;background:#e9dccd;border-radius:10px;font-size:46px;text-align:center">👩</div><div style="position:absolute;right:22px;top:46px;width:178px;height:122px;background:#e9dccd;border-radius:10px;font-size:66px;text-align:center">👩</div></div>
+     <span style="position:absolute;left:16px;bottom:22px">PC에서 비디오 · 오디오 불러오기</span></div>
+   <div class="vcard" style="${at(535,566,453,106)}padding:16px"><small style="color:#aaa;font-weight:400;font-size:19px">파일이 휴대폰에 있나요?</small><br>모바일에서 미디어 불러오기</div>
+   <button class="vcard" data-t2v style="${at(1012,204,452,450)}background:#232326"><div class="vart"><div style="position:absolute;left:16px;top:22px;width:186px;height:112px;background:#111;border:1px solid #555;border-radius:12px;padding:14px;font-size:19px;line-height:1.4">초보 유튜버가 반드시 알아야 할 5가지</div>
+     <div style="position:absolute;right:0;top:8px;width:184px;height:232px;background:#d9dde0">${notes}</div><div style="position:absolute;left:160px;top:96px;background:#1fb5d4;border-radius:10px;padding:8px 18px;z-index:1">✦ 생성</div></div>
+     <span style="position:absolute;left:16px;top:280px;background:#4a3514;color:#f0a830;border-radius:8px;padding:0 10px;font-size:19px">추천</span>
+     <span style="position:absolute;left:16px;top:320px;color:#4fd0ea">텍스트로 비디오 만들기 ✦</span><span style="position:absolute;right:18px;top:300px;color:#888">→</span>
+     <span style="position:absolute;left:16px;right:16px;top:368px;color:#999;font-weight:400;font-size:18px;line-height:1.55">영상이 없어도 걱정 마세요! 텍스트만 입력하면, 그 내용에 맞게 자동으로 영상이 만들어집니다.</span></button>
+   <div class="vcard" style="${at(535,735,447,120)}padding:40px 18px">🗣&nbsp;&nbsp; AI 목소리로 시작하기</div><div class="vcard" style="${at(1006,735,447,120)}padding:40px 18px">🩳&nbsp;&nbsp; 템플릿으로 쇼츠 만들기</div>`;
+}
+function vrewScript(){
+  const side=(x,y,w,h,html)=>`<div class="vbox" style="${at(x,y,w,h)}padding:18px 24px">${html}</div>`;
+  return `<div style="${at(108,0,1797,1001)}background:#19191b;border:1px solid #2e2e32"></div>
+   ${[['1','화면 비율 정하기',604],['2','비디오 스타일 선택',946],['3','영상 만들기',1302]].map(([n,t,x])=>gtext(x,18,`<b style="display:inline-block;width:36px;text-align:center;border-radius:8px;background:${n==='3'?'#eee':'#3a3a3e'};color:${n==='3'?'#111':'#999'}">${n}</b>&nbsp;&nbsp;<span style="color:${n==='3'?'#fff':'#999'};font-weight:700">${t}</span>`)).join('')}
+   ${gtext(832,18,'··········','color:#555')}${gtext(1188,18,'··········','color:#555')}${gtext(1802,18,'닫기 ✕')}
+   <div style="${at(108,76,1797,2)}background:#2e2e32"></div><div style="${at(1458,78,2,923)}background:#2e2e32"></div>
+   ${gtext(152,104,'<b>📚 캐주얼한 정보전달 영상 스타일(반말)</b>','font-size:32px')}${gtext(152,152,'자신감있고 캐주얼한 말투로 주제에 대한 정보를 말해줍니다. 질문을 건네기도 합니다.','font-size:19px;color:#bbb')}
+   ${gtext(152,210,'<b>주제</b>')}<div style="${at(152,253,1087,61)}border:1px solid #444;border-radius:12px"></div>
+   <button data-topic style="position:absolute;${at(154,255,900,57)}background:transparent;border:0;text-align:left;padding-left:14px;font-size:21px;color:#777">눌러서 주제 입력하기</button>${gtext(1084,269,'GPT-3.5 ⌄&nbsp;&nbsp; ?','font-size:19px')}
+   <button class="vcyan" data-write style="position:absolute;${at(1256,253,156,61)}">✨ AI 글쓰기</button>
+   ${gtext(152,332,'✦ 추천 주제','color:#a48cf0;font-weight:700;font-size:19px')}${[['한국의 신기한 전통 음식들',251,218],['한국의 독특한 대중교통 문화',481,236],['한국의 숨겨진 명소 탐방',728,201],['한국의 인기 신조어',941,150]].map(([t,x,w])=>`<div class="vchip" style="${at(x,325,w)}overflow:hidden">${t}</div>`).join('')}<div class="vchip" style="${at(1101,325,137)}">⟳ 새로고침</div>
+   ${gtext(152,434,'<b>대본</b>')}${gtext(1318,434,'<span id="vcount">0</span>/10000','color:#999;font-size:19px')}
+   <div style="${at(152,476,1260,492)}"><button class="vscript" data-script></button></div>
+   ${gtext(170,900,'↦ 이어쓰기','border:1px solid #555;border-radius:10px;padding:10px 18px;background:#19191b;font-weight:700')}
+   ${gtext(1488,108,'<b>⌃ 스타일 미리보기</b>')}
+   <div class="vimg" style="${at(1486,149,392,220)}border-radius:16px">${slideArt(0)}<span style="position:absolute;left:128px;top:12px;background:#fffd;color:#222;border-radius:20px;padding:0 14px;font-size:17px">♫ 유쾌한.mp3</span><span style="position:absolute;left:140px;bottom:14px;background:#fffd;color:#222;border-radius:20px;padding:0 14px;font-size:17px">🗣 AI 목소리</span></div>
+   ${gtext(1486,408,'<b>영상 요소</b>')}
+   ${side(1486,451,389,158,'<b>🗣 AI 목소리</b><span class="vswitch" style="float:right"></span><br><br>송태연<br><small style="color:#999">빠르게</small><span style="float:right;margin-top:-22px;background:#333;border-radius:10px;padding:4px 14px">변경</span>')}
+   ${side(1486,627,389,262,'<b>🖼 이미지&amp;비디오</b><span class="vswitch" style="float:right"></span><br><br>모델<br><br>스타일<br><small style="color:#999">모든 색상 / 사진</small>')}
+   <div class="vgray" style="${at(1575,918,144,50)}text-align:center;line-height:50px;background:#123a42;color:#4fd0ea;border-radius:10px;font-weight:700">이전</div>
+   <button class="vcyan" data-done style="position:absolute;${at(1735,918,144,50)}">완료</button>`;
+}
+function vrewResult(){
+  const times=['00:00 + 2.38초','00:02 + 3.51초','00:05 + 3.20초','00:09 + 2.64초','00:11 + 4.02초','00:15 + 2.90초','00:18 + 3.77초'];
+  return `<div class="vbar" style="${at(0,0,2000,110)}"></div>
+   ${vtools([[76,'➕','새로 만들기'],[177,'🎬','프로젝트 열기'],[295,'⧉','영상<br>추가하기'],[438,'↶','되돌리기'],[538,'↷','다시실행'],[659,'✂','<span style="color:#666">잘라내기</span>'],[760,'❐','복사하기'],[860,'📋','붙여넣기'],[981,'⊟','클립 합치기'],[1082,'◫','클립 나누기'],[1866,'⇥⇤','무음 구간<br>줄이기']])}${vsep([238,376,920,1147])}
+   ${[[1166,224,'Pretendard ⌄'],[1396,135,'ᴀA&nbsp; 150 ⌄'],[1537,58,'<u><b>A</b></u>'],[1605,180,'⋯ [서식] 메뉴로 이동']].map(([x,w,t])=>`<div style="${at(x,29,w,50)}border:1px solid #444;border-radius:8px;text-align:center;line-height:48px;font-size:19px;white-space:nowrap">${t}</div>`).join('')}
+   <div class="vimg" style="${at(8,112,778,440)}">${slideArt(VCLIPS[0][1]).replace('<svg','<svg data-screen')}<b style="position:absolute;left:36px;top:34px;color:#222;border:3px solid #222;padding:0 6px">VREW</b><div class="vcap" id="vcap">${VCLIPS[0][0]}</div></div>
+   <div style="${at(30,580,736,4)}background:#444"></div><div id="vbar" style="${at(30,568,6,28)}background:#2cc4e2;transition:left .3s"></div>
+   <button data-play aria-label="재생" style="position:absolute;${at(22,608,52,46)}background:transparent;border:0;font-size:28px">▶</button>${gtext(84,614,'<span id="vtime">00:00</span> / 00:21')}${gtext(598,614,'1x&nbsp;&nbsp; 📷&nbsp;&nbsp; #&nbsp;&nbsp; ↔')}
+   <div class="vbox" style="${at(20,690,754,185)}"></div>${gtext(32,701,'<b>클립1</b>')}${gtext(32,757,'▭&nbsp;&nbsp; 비디오')}${gtext(690,757,'클립 1','color:#777')}${gtext(32,829,'♫&nbsp;&nbsp; Summer Fantasy')}${gtext(678,829,'클립 1-7','color:#777')}
+   ${gtext(62,892,'💬 <b>Vrew 2.11.0 업데이트 소식을 공유드립니다.</b><br>Vrew의 최신 소식을 확인해 보세요!','font-size:18px')}
+   ${gtext(874,185,'♫','width:42px;height:42px;text-align:center;background:#111;border-radius:9px;color:#2cc4e2;font-size:30px;line-height:40px')}
+   <div id="vlist" style="${at(947,183,1035,771)}overflow:auto;scrollbar-width:none">${VCLIPS.map(([t,pic],i)=>vclip(i+1,'🗣 서은',[...t.split(' '),'[··]'],esc(t),pic,times[i],!i)).join('')}</div>`;
+}
+function vrew(st,body,next,mine){
+  const paint=html=>{body.innerHTML=`<div class="gx vdark">${html}</div>`;fitGamma()};
+  const only=sel=>{const t=body.querySelector(sel);body.onclick=e=>{const b=e.target.closest('button');if(b)b===t?next():shake(b)};coach(t,st.ask)};
+  body.scrollTop=0;
+  if(st.v==='home'){paint(vrewHome());only('[data-new]');return}
+  if(st.v==='new'){paint(vrewModal());only('[data-t2v]');return}
+  if(st.v==='script'){
+    paint(vrewScript());
+    const el=s=>body.querySelector(s),topic=el('[data-topic]'),write=el('[data-write]'),box=el('[data-script]');
+    const set=lines=>{box.textContent=lines.join('\n');$('#vcount').textContent=box.textContent.length};
+    let want=topic;
+    /* AI 대본을 신쌤이 다듬는다: 제목·기호를 지우고 질문을 넣기 */
+    const fix=()=>{
+      desk.insertAdjacentHTML('beforeend',`<div class="say">${shin()}<p>제목이랑 별표까지 읽어 버리겠네. 지우고, 학생들에게 판단을 묻는 질문을 넣자.</p><button>✏️ 대본 다듬기</button></div>`);
+      $('.say button').onclick=()=>{
+        $('.say').remove();set(VRAW.filter(l=>!l.includes('**')));
+        const q=VCLIPS[2][0],lines=box.textContent.split('\n');lines.splice(2,0,'');let i=0;
+        setTimeout(()=>{const tm=setInterval(()=>{if(mine!==run){clearInterval(tm);return}lines[2]=q.slice(0,++i);set(lines);
+          if(i>=q.length){clearInterval(tm);box.innerHTML=box.innerHTML.replace(q,`<span class="gm-fixed">${q} ✓ 신쌤 추가</span>`);want=el('[data-done]');coach(want,"됐어요! '완료'를 눌러 영상을 만들어요.")}},45)},600);
+      };
+    };
+    body.onclick=e=>{const b=e.target.closest('button');if(!b||!want||b===box)return;
+      if(b!==want)return shake(b);
+      b.classList.remove('target');$('.coach')?.remove();
+      if(b===topic){want=null;topic.style.color='#fff';let i=0;
+        const tm=setInterval(()=>{if(mine!==run){clearInterval(tm);return}topic.textContent=VTOPIC.slice(0,++i);if(i>=VTOPIC.length){clearInterval(tm);want=write;coach(write,"'AI 글쓰기'를 누르면 대본을 써 줘요.")}},25);return}
+      if(b===write){want=null;let i=0;
+        const tm=setInterval(()=>{if(mine!==run){clearInterval(tm);return}set(VRAW.slice(0,++i));if(i>=VRAW.length){clearInterval(tm);write.textContent='✨ 다시쓰기';setTimeout(()=>mine===run&&fix(),700)}},220);return}
+      body.onclick=null;el('.gx').insertAdjacentHTML('beforeend','<div class="pload" style="left:0;top:0;right:0;bottom:0"><i></i>자막, 장면, AI 목소리를 만들고 있어요…</div>');
+      setTimeout(()=>{if(mine===run)next()},2200);
+    };
+    coach(topic,st.ask);return;
+  }
+  /* 완성된 영상: 재생하면 클립이 차례로 넘어간다 */
+  paint(vrewResult());
+  const play=body.querySelector('[data-play]');
+  body.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b!==play)return shake(b);
+    body.onclick=null;play.classList.remove('target');$('.coach')?.remove();play.textContent='❚❚';let n=0;
+    const show=()=>{
+      if(mine!==run)return;
+      if(n===VCLIPS.length){play.textContent='▶';react('h','오, 편집 하나도 안 했는데!');setTimeout(next,900);return}
+      const [text,pic]=VCLIPS[n],screen=body.querySelector('[data-screen]');
+      screen.outerHTML=slideArt(pic).replace('<svg','<svg data-screen');$('#vcap').textContent=text;
+      $('#vtime').textContent=`00:${String(n*3).padStart(2,'0')}`;$('#vbar').style.left=30+n*122+'px';
+      body.querySelectorAll('.vclip').forEach((c,i)=>c.classList.toggle('on',i===n));
+      const list=$('#vlist'),row=body.querySelector(`[data-clip="${n+1}"]`);list.scrollTop=row.offsetTop-list.offsetTop;
+      n++;setTimeout(show,1100);
+    };show();
+  };
+  coach(play,st.ask);
+}
+
+
+/* ---- Quizizz 화면 (강의 캡처 그대로) ---- */
+const QQ0='생성형 AI가 존재하지 않는 출처나 통계를 그럴듯하게 만들어 내는 현상을 무엇이라 하는가?',QEXP="AI가 그럴듯하게 지어낸 오류를 '환각'이라고 해요. 출처를 직접 확인하는 습관이 필요해요.";
+const QLIST=[[QQ0,['과적합','환각(할루시네이션)','알고리즘 편향','추천 알고리즘'],1],
+ ['AI 생성물의 저작권에 대한 설명으로 가장 적절한 것은?',['프롬프트만 입력하면 언제나 저작권이 인정된다','사람의 창작적 기여가 있는 부분이 보호받을 수 있다','AI가 만든 것은 누구나 자유롭게 상업 이용할 수 있다','AI 서비스 회사가 모든 저작권을 가진다'],1],
+ ['학생이 딥페이크 피해를 발견했을 때 교사가 안내할 대응으로 가장 적절한 것은?',['더 많은 친구에게 알려 확인을 부탁한다','증거를 캡처해 보관하고 신고·상담 기관에 알린다','가해 학생에게 직접 연락해 삭제를 요구한다','시간이 지나 잠잠해질 때까지 기다린다'],1]];
+const qrail=()=>`<div style="${at(0,0,77,962)}border-right:1px solid #e6e6ea;background:#fff"></div>
+  ${gtext(21,18,'<b style="font-size:44px;color:#8854d0;line-height:1.1">Q</b>')}
+  ${['⌂','▤','◔','👥','🏅','✦','?'].map((c,i)=>gtext(26,162+i*62,c,'font-size:26px;color:#666')).join('')}
+  <div style="${at(11,898,52,54)}background:#f2b823;border-radius:8px;text-align:center;line-height:54px;font-size:26px">🔓</div>`;
+const qtop=(title)=>`<button class="qbtn" style="${at(17,12,42,42)}padding:0">‹</button>${gtext(70,19,title,'font-size:22px;font-weight:700;color:#555')}<div style="${at(0,68,2000,2)}background:#e8e8ec"></div>`;
+function qzHome(){
+  const qs=[['지구에서 가장 큰 바다는 어디일까요?',['태평양','대서양'],0],['물은 몇 도에서 끓을까요?',['50도','100도'],1],['식물이 빛으로 양분을 만드는 일은 무엇일까요?',['광합성','증발'],0]];
+  return `${qrail()}
+   <div style="${at(98,7,1602,54)}border:1px solid #ddd;border-radius:10px"></div>${gtext(124,19,'🔍&nbsp;&nbsp;<span style="color:#999">퀴즈 라이브러리에서 검색</span>','font-size:21px')}
+   <div class="qbtn" style="${at(1713,13,165,42)}line-height:40px;font-size:16px;font-weight:400">❔ 도움을 받으세요</div><i class="gav" style="${at(1893,12,46,46)}">${kang()}</i>
+   <div style="${at(0,75,77,75)}border:2px dashed #bbb;border-radius:8px"></div><button class="qcreate" data-create aria-label="만들기" style="${at(11,85,52,50)}">＋</button>
+   <div style="${at(80,80,125,62)}background:#333;color:#fff;border-radius:8px;text-align:center;line-height:62px;font-size:19px;font-weight:700;z-index:2">만들기</div>
+   <div class="qcard" style="${at(215,120,1630,252)}"></div><div style="${at(248,150,105,105)}background:#e8f6ee;border-radius:12px;text-align:center;line-height:105px;font-size:54px">🧪</div>
+   ${gtext(397,150,'<b style="font-size:36px">초등 과학 상식 퀴즈</b>')}${gtext(397,205,'<span style="color:#666;font-size:20px">평가 · </span><i class="gav" style="display:inline-block;width:42px;height:42px;vertical-align:middle"></i><span style="color:#666;font-size:20px"> · 초5-7학년 · 336회 플레이 · </span><b style="color:#b3402a;font-size:20px">어려움</b>')}
+   ${[['✎ 복사 및 편집',248,172],['▢ 저장',431,125],['↪ 공유 ⌄',567,172],['⇩ 워크시트',751,145],['⋮',907,52]].map(([t,x,w])=>`<button class="qbtn" style="${at(x,288,w,52)}font-weight:700;font-size:19px">${t}</button>`).join('')}
+   <button class="qbtn" style="${at(1198,278,158,60)}">👁 미리보기</button><button class="qbtn" style="${at(1367,278,175,60)}background:#efe9fa;color:#5b2d8a">🕒 숙제 내기</button><button class="qpur" style="${at(1553,278,260,60)}">▶ 지금 시작하기</button>
+   ${gtext(215,404,'<span style="color:#666;font-size:21px">활동을 개선해 보세요</span>')}
+   <div class="qcard" style="${at(215,452,530,78)}"></div>${gtext(238,474,'수업 맞춤 설정 추가','font-size:21px;font-weight:700')}<div style="${at(671,478,52,26)}background:#2f9e6b;border-radius:14px"></div>
+   <div class="qcard" style="${at(215,553,530,410)}"></div>${gtext(240,575,'<b style="font-size:23px">Quizizz <span style="color:#8854d0">AI</span> 도구</b>')}
+   ${['비슷한 질문 추가','퀴즈 번역','플래시카드 만들기','추가 옵션'].map((t,i)=>gtext(240,634+i*68,`<span style="color:#8854d0">✦</span>&nbsp; <b>${t}</b>${i===2?' <small style="background:#8854d0;color:#fff;border-radius:12px;padding:2px 12px;font-size:15px;margin-left:200px">새로운</small>':''}`,'font-size:21px')+gtext(700,634+i*68,'›','color:#999;font-size:26px')).join('')}
+   ${gtext(290,910,'<span style="color:#888;font-size:19px">AI 한도 0/10 · 매달</span>')}
+   <div class="qcard" style="${at(767,405,1078,560)}"></div>${gtext(788,426,'<b style="font-size:21px;color:#555">4 질문</b>')}${gtext(1667,426,'<b style="font-size:20px;color:#555">정답 보기</b>')}<div style="${at(1772,426,52,28)}background:#2f9e6b;border-radius:14px"></div>
+   ${qs.map(([q,o,a],i)=>`<div style="${at(768,472+i*215,1076,1)}background:#e8e8ec"></div>${gtext(788,498+i*215,`<span style="color:#888;font-size:17px">${i+1}. 다중 선택</span>`)}${gtext(1728,494+i*215,'<span style="color:#888;font-size:17px">30초 · 1점</span>')}${i>1?'':gtext(788,546+i*215,`<b style="font-size:20px">${q}</b>`)}${i>1?'':o.map((t,k)=>gtext(792+k*524,598+i*215,`<span class="qv" style="font-size:24px">${k===a?'✔':'◯'}</span>&nbsp; <span style="font-size:20px">${t}</span>`)).join('')}`).join('')}`;
+}
+function qzNew(){
+  const art=[
+    `<div class="qpaper" style="left:48px;top:30px;width:150px;height:170px;transform:rotate(-6deg)"><b style="color:#2f9e6b;font-size:50px">▦</b></div><div class="qpaper" style="left:130px;top:20px;width:150px;height:180px"><b style="color:#7a3fb5;font-size:40px">☰</b></div><div class="qpaper" style="left:210px;top:30px;width:150px;height:170px;transform:rotate(5deg)"><b style="color:#d33;font-size:20px">PDF</b></div>`,
+    `<div class="qpaper" style="left:48px;top:30px;width:150px;height:170px;transform:rotate(-6deg)"><b style="font-size:44px">🌐</b></div><div class="qpaper" style="left:130px;top:20px;width:150px;height:180px"><b style="color:#d33;font-size:44px">▶</b></div><div class="qpaper" style="left:210px;top:30px;width:150px;height:170px;transform:rotate(5deg)"><b style="color:#3b6ef5;font-size:20px">DOC</b></div>`,
+    `<div class="qpaper" style="left:70px;top:36px;width:150px;height:170px;transform:rotate(-6deg);background:#3a1a44;color:#fff;font-size:14px;padding:10px">객관식<br><br>▬▬▬<br>▬▬▬</div><div class="qpaper" style="left:170px;top:28px;width:190px;height:180px;transform:rotate(4deg);font-weight:700;color:#7a3fb5;padding:10px">Quizizz</div>`];
+  const card=[['워크시트/질문 가져오기','문서, 구글 양식, 스프레드시트에서'],['AI로 만들기','문서, 웹사이트, 텍스트에서'],['처음부터 만들기','검색, 질문 유형에서']];
+  return `${qtop('새 활동 만들기')}${gtext(1000,300,'<b style="font-size:36px">새 활동 만들기</b>','transform:translateX(-50%)')}
+   ${card.map(([t,d],i)=>`<button class="qnew" data-c="${i}" style="${at(351+i*440,367,417,365)}"><div class="qart">${art[i]}</div><div style="padding:36px 10px 0"><b style="font-size:22px">${t}</b><div style="color:#777;font-size:19px;margin-top:6px">${d}</div></div></button>`).join('')}`;
+}
+function qzType(){
+  const T=[[471,353,'다중 선택','✓','#8854d0','mc'],[973,353,'빈칸 채우기','▭','#8854d0','fb'],[471,405,'지문','≡','#8854d0','ps'],
+   [471,505,'짝 맞추기','⇄','#2f9e6b'],[973,505,'순서 맞추기','↕','#2f9e6b'],[471,557,'끌어서 놓기','✥','#2f9e6b'],[973,557,'드롭다운','▾','#2f9e6b'],[471,609,'핫스팟','◎','#2f9e6b'],[973,609,'라벨','⌑','#2f9e6b'],[471,661,'분류하기','▥','#2f9e6b'],
+   [471,761,'그리기','✎','#3b6ef5'],[973,761,'서술형','≡','#3b6ef5'],[471,813,'영상 답변','▣','#3b6ef5'],[973,813,'음성 답변','🎙','#3b6ef5'],[471,865,'투표','▥','#3b6ef5'],[973,865,'워드 클라우드','☁','#3b6ef5']];
+  return `${qtop('새 활동 만들기')}
+   <div class="qcard" style="${at(31,103,376,832)}"></div>${gtext(54,142,'<b style="font-size:29px">시작 방법</b>')}
+   ${[['📋','워크시트 가져오기',233],['✨','AI로 만들기',327],['✏️','처음부터 만들기',421]].map(([ic,t,y],i)=>`<div style="${at(52,y-36,333,73)}${i===2?'background:#f1ecfb;':''}border-radius:10px"></div>${gtext(72,y-17,`<span style="font-size:36px">${ic}</span>&nbsp;&nbsp;<b style="font-size:22px">${t}</b>`)}`).join('')}
+   <div class="qcard" style="${at(428,103,1524,832)}"></div>${gtext(471,148,'<b style="font-size:23px">다른 선생님이 만든 퀴즈에서 질문 찾기</b>')}
+   <div style="${at(476,203,1428,52)}border:1px solid #ddd;border-radius:8px"></div>${gtext(494,214,'🔍&nbsp;&nbsp;<span style="color:#aaa">수백만 개의 무료 퀴즈에서 검색</span>','font-size:20px')}<div style="${at(1780,210,118,40)}background:#e8e8ec;color:#999;border-radius:6px;text-align:center;line-height:40px;font-size:18px">퀴즈 검색</div>
+   ${gtext(471,282,'<b style="font-size:22px">또는 질문 유형을 선택해 질문을 추가하세요.</b>')}
+   ${gtext(471,455,'<span style="color:#777;font-size:17px">상호작용 · 고차원적 사고</span>')}${gtext(471,711,'<span style="color:#777;font-size:17px">개방형 응답</span>')}
+   ${T.map(([x,y,t,ic,c,k])=>`<button class="qrow" ${k?`data-ty="${k}"`:''} style="${at(x-17,y-26,480,52)}"><i class="qti" style="background:${c}">${ic}</i>${t}</button>`).join('')}
+   <div style="${at(1454,335,454,590)}background:#f7f7f9;border-radius:12px"></div>
+   <div style="${at(1475,356,412,232)}background:#111;border-radius:6px"></div><div style="${at(1481,386,400,196)}background:#3a1a44;text-align:center;color:#fff;font-size:20px;padding-top:30px">정답을 고르세요<div style="display:flex;gap:2px;margin-top:40px">${['#4a69a8','#5b9ea6','#dcab42','#c25b6e'].map((c,i)=>`<div style="flex:1;height:84px;background:${c};line-height:84px;font-weight:700">${'ABCD'[i]}</div>`).join('')}</div></div>
+   ${gtext(1475,633,'<b style="font-size:23px">다중 선택</b>')}${gtext(1475,676,'<span style="color:#777;font-size:18px;line-height:1.5;white-space:normal;display:block;width:410px">학생들이 하나 이상의 정답을 고르게 해서 이해했는지 확인해요. 글, 그림, 수식으로 더 재미있게 만들 수 있어요!</span>')}`;
+}
+function qzEdit(){
+  const col=['#4a69a8','#5b9ea6','#dcab42','#c25b6e'];
+  return `<div style="${at(0,0,2000,135)}background:#fff"></div><button class="qbtn" style="${at(17,15,40,40)}padding:0">‹</button><div class="qbtn" style="${at(63,15,288,40)}text-align:left;padding:0 12px;line-height:38px;font-weight:700;font-size:18px;box-shadow:none;background:#f2f2f4">☑ 다중 선택<span style="float:right">▾</span></div>
+   ${[[1373,138,'✓ 정답 1개 ▾'],[1523,104,'🕒 30초 ▾'],[1638,160,'🏷 주제 태그']].map(([x,w,t])=>`<div class="qbtn" style="${at(x,15,w,40)}line-height:38px;font-size:17px;font-weight:700;box-shadow:none;background:#f2f2f4">${t}</div>`).join('')}
+   <div class="qpur" style="${at(1814,15,170,42)}line-height:42px;text-align:center;font-size:18px;box-shadow:none;opacity:.55" id="qsavebg"></div><button class="qpur" data-save style="${at(1814,15,170,42)}font-size:18px">💾 질문 저장</button>
+   ${gtext(26,88,'<b style="color:#444"><u>A</u> &nbsp;&nbsp; B &nbsp;&nbsp; <i>I</i> &nbsp;&nbsp; <u>U</u> &nbsp;&nbsp; <s>S</s> &nbsp;&nbsp; x² &nbsp;&nbsp; x₂ &nbsp;&nbsp; Σ</b>')}${gtext(378,88,'<span style="color:#444">f(x) 수식 넣기</span>','font-size:19px')}${gtext(1845,88,'<span style="color:#444;font-size:19px">💡 설명 추가</span>')}
+   
+   <div style="${at(304,161,1392,784)}background:#431f48;border-radius:20px"></div>
+   <button class="qq" data-q style="${at(325,182,1350,320)}"><span style="${at(0,0,42,42)}"></span><span id="qtext" style="color:#b9a0b8;font-size:28px">여기에 질문을 입력하세요</span></button>
+   <i class="qmini" style="${at(337,194,42,42)}width:42px;height:42px;font-size:20px">🖼</i><i class="qmini" style="${at(389,194,42,42)}width:42px;height:42px;font-size:20px">🎙</i><i class="qmini" style="${at(441,194,42,42)}width:42px;height:42px;font-size:20px">🎥</i>
+   ${col.map((c,i)=>`<div class="qtile" id="qt${i}" style="${at(325+i*329,525,318,341)}background:${c}"><i class="qmini">🗑</i><i class="qmini" style="left:48px">🖼</i><i class="qchk" id="qc${i}">✓</i><span id="qs${i}" style="color:#ffffffb0">여기에 답변 옵션을 입력하세요.</span></div>`).join('')}
+   <div id="qaiTip" style="${at(397,738,172,50)}background:#222;color:#fff;border-radius:8px;text-align:center;line-height:50px;font-size:17px;display:none;z-index:2">AI로 옵션 만들기</div>
+   <button class="qai" data-ai style="${at(413,800,142,42)}display:none;z-index:2">✦ AI로 생성</button>
+   <div style="${at(327,880,204,40)}background:#2a1030;border-radius:8px;color:#fff;font-size:17px;font-weight:700;line-height:40px;padding-left:14px">단일 정답 &nbsp;&nbsp;<span style="color:#aaa">여러 정답</span></div>
+   <div id="qexp" style="${at(560,874,1110,50)}display:none;background:#e3f3e9;color:#1f6b43;border-radius:10px;line-height:50px;font-size:21px;font-weight:700;padding:0 20px">💡 ${QEXP} ✓ 신쌤 추가</div>`;
+}
+function qzSum(n){
+  const card=(q,o,a,i)=>{const y=337+i*205;
+    return `<div class="qcard" style="${at(588,y,1250,192)}border-radius:6px"></div>
+     ${gtext(610,y+16,'⠿','color:#aaa;font-size:24px')}${[['✓ '+(i+1)+'. 다중 선택',653,130],['30초 ▾',793,130],['1점 ▾',935,130]].map(([t,x,w])=>`<div class="qbtn" style="${at(x,y+12,w,36)}line-height:34px;font-size:16px;box-shadow:none;border-radius:6px;background:#f6f6f8">${t}</div>`).join('')}
+     <div class="qbtn" style="${at(1410,y+12,138,36)}line-height:34px;font-size:16px;box-shadow:none;border-radius:6px;background:#f6f6f8"><span style="color:#8854d0">✦</span> 개선 ▾</div><div class="qbtn" style="${at(1644,y+12,130,36)}line-height:34px;font-size:16px;box-shadow:none;border-radius:6px">✎ 편집</div>
+     ${gtext(610,y+60,`<b style="font-size:20px">${q}</b>`)}
+     ${o.map((t,k)=>gtext(616+k%2*606,y+112+Math.floor(k/2)*38,`<span class="${k===a?'qv':'qx'}" style="font-size:19px">${k===a?'✔':'✕'}</span>&nbsp; <span style="font-size:20px">${t}</span>`)).join('')}`};
+  return `<div style="${at(0,0,2000,70)}background:#fff"></div><button class="qbtn" style="${at(25,15,40,40)}padding:0">‹</button>${gtext(80,20,'<b style="font-size:21px">제목 없는 퀴즈</b>')}${[['⚙ 설정',1678,98],['▶ 미리보기',1789,94]].map(([t,x,w])=>`<div class="qbtn" style="${at(x,15,w,40)}line-height:38px;font-size:16px;box-shadow:none;background:#f6f6f8">${t}</div>`).join('')}<button class="qpur" data-pub style="${at(1895,15,96,40)}font-size:17px;box-shadow:none">🖫 게시</button>
+   <div style="${at(0,70,2000,2)}background:#e8e8ec"></div>
+   <div class="qcard" style="${at(160,101,378,380)}"></div>${gtext(180,118,'<b style="font-size:23px">Quizizz <span style="color:#8854d0">AI</span> 도구</b>')}
+   ${['비슷한 질문 추가','답변 설명 추가','퀴즈 번역','추가 옵션'].map((t,i)=>`<div style="${at(161,170+i*64,376,1)}background:#e8e8ec"></div>${gtext(182,184+i*64,`<span style="color:#8854d0">✦</span>&nbsp; <b>${t}</b>`,'font-size:20px')}${gtext(498,182+i*64,'›','color:#999;font-size:26px')}`).join('')}
+   ${gtext(215,430,'<span style="color:#888;font-size:18px">AI 한도 0/10 · 매달</span>')}
+   <div class="qcard" style="${at(160,505,378,190)}"></div>${gtext(178,525,'<b style="font-size:21px">질문 한꺼번에 바꾸기</b>')}${['🕒 시간','✓ 점수'].map((t,i)=>`<div style="${at(161,574+i*62,376,1)}background:#e8e8ec"></div>${gtext(180,588+i*62,t,'font-size:19px;font-weight:700')}${gtext(492,588+i*62,'⌄','color:#888')}`).join('')}
+   <div class="qcard" style="${at(160,720,378,240)}"></div>${gtext(178,738,'<b style="font-size:20px">다음에서 가져오기</b>')}${gtext(190,874,'▦&nbsp; 스프레드시트','font-size:19px;font-weight:700')}
+   <div class="qcard" style="${at(588,101,1250,150)}"></div>${gtext(610,120,'<b style="font-size:21px">퀴즈 라이브러리에서 질문 찾기</b>')}
+   <div style="${at(610,166,1207,62)}background:#f6f6f8;border-radius:8px"></div>${gtext(628,182,'<span style="color:#aaa;font-size:20px">주제를 입력하세요</span>')}<div class="qbtn" style="${at(1663,169,152,56)}line-height:54px;font-size:18px;box-shadow:none;background:#e8e8ec">🔍 질문 검색</div>
+   ${gtext(588,273,`<b style="font-size:26px">${n} 질문</b> <span style="color:#666;font-size:22px">(${n}점)</span>`)}<div class="qbtn" style="${at(1693,273,146,42)}line-height:40px;font-size:17px;background:#f1ecfb;color:#5b2d8a;border-color:#8854d0;box-shadow:none">＋ 질문 추가</div>
+   ${QLIST.slice(0,n).map(([q,o,a],i)=>card(q,o,a,i)).join('')}
+   ${n===1?`<div class="qbtn" style="${at(1006,547,134,40)}line-height:38px;font-size:16px;color:#5b2d8a;background:#f1ecfb;border-color:#8854d0;box-shadow:none">＋ 질문 추가</div><button class="qbtn" data-sim="b" style="${at(1156,547,264,40)}font-size:16px;color:#5b2d8a;background:#f1ecfb;border-color:#8854d0;box-shadow:none">✦ 비슷한 질문 추가 (AI)</button>`:''}`;
+}
+function quizizz(st,body,next,mine){
+  const paint=html=>{body.innerHTML=`<div class="gx qz" style="background:${st.v==='edit'?'#f2f2f4':st.v==='sum'?'#f4f4f6':'#fff'}">${html}</div>`;fitGamma()};
+  const only=sel=>{const t=body.querySelector(sel);body.onclick=e=>{const b=e.target.closest('button');if(b)b===t?next():shake(b)};coach(t,st.ask)};
+  const el=q=>body.querySelector(q);
+  body.scrollTop=0;
+  if(st.v==='home'){paint(qzHome());only('[data-create]');return}
+  if(st.v==='new'){paint(qzNew());only('[data-c="2"]');return}
+  if(st.v==='type'){paint(qzType());only('[data-ty="mc"]');return}
+  if(st.v==='edit'){
+    paint(qzEdit());
+    let want=el('[data-q]');
+    const type=(id,text,done)=>{let i=0;const tm=setInterval(()=>{if(mine!==run){clearInterval(tm);return}el(id).textContent=text.slice(0,++i);if(i>=text.length){clearInterval(tm);done()}},45)};
+    const fix=()=>{
+      desk.insertAdjacentHTML('beforeend',`<div class="say">${shin()}<p>왜 X인지 이유도 달아 둬야지. 학생들이 보고 알 수 있게.</p><button>✏️ 설명 달기</button></div>`);
+      $('.say button').onclick=()=>{$('.say').remove();el('#qexp').style.display='block';want=el('[data-save]');coach(want,"됐어요! '질문 저장'을 눌러요.")};
+    };
+    body.onclick=e=>{const b=e.target.closest('button');if(!b||!want)return;
+      if(b!==want)return shake(b);
+      b.classList.remove('target');$('.coach')?.remove();
+      if(b===el('[data-q]')){want=null;const t=el('#qtext');t.style.cssText='color:#fff;font-weight:700;font-size:34px';
+        type('#qtext',QQ0,()=>{el('[data-ai]').style.display='';el('#qaiTip').style.display='block';want=el('[data-ai]');coach(want,"'AI로 생성'을 누르면 보기를 만들어 줘요.")});return}
+      if(b===el('[data-ai]')){want=null;b.style.display='none';el('#qaiTip').style.display='none';
+        QLIST[0][1].forEach((t,k)=>{const x=el('#qs'+k);x.textContent=t;x.style.cssText='color:#fff;font-size:30px;font-weight:700'});
+        el('#qc1').classList.add('on');setTimeout(()=>mine===run&&fix(),900);return}
+      body.onclick=null;next();
+    };
+    coach(want,st.ask);return;
+  }
+  /* 요약 화면: AI가 비슷한 문제를 더 만들어 준다 */
+  paint(qzSum(1));
+  let want='sim';
+  body.onclick=e=>{const b=e.target.closest('button');if(!b||!want)return;
+    const ok=want==='sim'?b.dataset.sim!==undefined:b.dataset.pub!==undefined;
+    if(!ok)return shake(b);
+    $('.coach')?.remove();b.classList.remove('target');
+    if(want==='sim'){want=null;el('.gx').insertAdjacentHTML('beforeend','<div class="pload" style="left:0;top:0;right:0;bottom:0"><i></i>AI가 비슷한 문제를 만들고 있어요…</div>');
+      setTimeout(()=>{if(mine!==run)return;paint(qzSum(3));react('h','오, 문제가 금방 늘었네!');want='pub';coach(el('[data-pub]'),"됐어요! 오른쪽 위 '게시'를 눌러 저장해요.")},1800);return}
+    want=null;body.onclick=null;el('.gx').insertAdjacentHTML('beforeend','<div class="pload" style="left:0;top:0;right:0;bottom:0"><i></i>퀴즈를 저장하고 있어요…</div>');
+    setTimeout(()=>{if(mine===run)next()},1600);
+  };
+  coach(el('[data-sim="b"]'),st.ask);
+}
+
+
+/* ---- Suno 화면 (직접 찍은 화면 바탕. 계정·곡 목록은 새로 구성) ---- */
+const SLYR=['[Intro]','잠깐, 누르기 전에 — 딱 3초만','','[Verse 1]','알림이 울려, "속보"라는 한 줄','놀란 손가락이 먼저 공유를 눌러','근데 잠깐, 그 영상 진짜일까?','흰 패딩 교황도 AI가 만든 그림','','[Pre-Chorus]','눈으로만 믿기엔 너무 정교해','그럴수록 필요한 건 확인의 힘','','[Chorus]','멈추고!(Stop)','출처부터 조사해!(Investigate)','다른 곳도 찾아봐!(Find)','처음 말한 곳까지 추적해!(Trace)','시프트! 공유는 그다음에','','[Verse 2]','내 얼굴 네 얼굴, 허락 없인 합성 No','장난이라 해도 누군가는 아파해','AI가 썼다면 썼다고 밝히고','내 이름 걸고 낸 건 내가 책임져','','[Bridge]','AI는 틀려도 자신 있게 말해','그럴듯한 거짓말, 이름은 환각','정답이 아니라 초안을 주는 거야','마지막 판단은 사람의 몫','','[Chorus]','멈추고!(Stop)','출처부터 조사해!(Investigate)','다른 곳도 찾아봐!(Find)','처음 말한 곳까지 추적해!(Trace)','시프트! 공유는 그다음에','','[Outro]','투명하게, 책임지게, 존중하게, 안전하게','우리가 세우는 AI 사용 원칙'];
+const SSTYLE='Korean hip-hop, boom bap beat, 90 BPM, catchy chant-style chorus, clear vocals, youthful and upbeat, school-friendly';
+const SSONGS=[['수업 시작 종소리','V6','Soft lo-fi beat, warm piano, mellow vocals, 82 BPM, calm and focused','2:05','#6f8cf0,#b58cf0','🔔'],
+ ['체육대회 응원가','V6','Upbeat pop-rock, handclaps, shout-along chorus, 128 BPM','2:21','#f0a05a,#f0605a','📣'],
+ ['교실의 아침','V6','Acoustic folk, fingerpicked guitar, warm and gentle, 96 BPM','2:57','#5ac8a0,#5a8cf0','☀️'],
+ ['졸업식 노래','V6','Piano ballad, strings swelling in the chorus, emotional, 72 BPM','0:36','#f08cb8,#a07af0','🎓'],
+ ['방과 후 산책','V6','Chill acoustic pop, light percussion, breezy, 100 BPM','2:12','#f0d85a,#5ac8f0','🌿']];
+function sunoPage(o={}){
+  const nav=(t,y,ic,on)=>`${on?`<div style="${at(24,y-28,262,57)}background:#2a2a2a;border-radius:29px"></div>`:''}<button class="snn" style="${at(44,y-17,240,34)}background:none">${ic}&nbsp;&nbsp;&nbsp;${t}</button>`;
+  const row=(y,[title,tag,desc,dur,grad,em],load)=>`<div style="${at(42,y,100,100)}background:linear-gradient(135deg,${grad});border-radius:8px;text-align:center;line-height:100px;font-size:46px">${em}</div>
+    ${load?`<div class="ssp" style="${at(100,y+62,26,26)}"></div>`:`<div style="${at(48,y+68,50,26)}background:#0008;border-radius:6px;text-align:center;font-size:14px;line-height:26px;font-family:monospace">${dur}</div>`}
+    <div class="snt" style="${at(161,y+4)}font-size:19px;font-weight:700">${title} <small style="color:#ff6f91;font-size:13px;margin-left:8px">${tag}</small></div>
+    <div class="snt" style="${at(161,y+34)}font-size:15px;color:#ddd;max-width:720px;overflow:hidden;text-overflow:ellipsis">${desc}</div>
+    ${['👍','👎'].map((c,k)=>`<div class="snpill" style="${at(161+k*48,y+66,38,38)}border-radius:50%">${c}</div>`).join('')}<div class="snpill" style="${at(256,y+66,88,38)}">↪ Share</div>
+    <div class="snpill" style="${at(1037,y+27,56,56)}border-radius:50%;line-height:54px;color:#999">···</div>`;
+  const news=o.news?[['공유는 그다음에','V6.1',SSTYLE,'1:28','#4aa3f0,#f0c44a','🎤'],['공유는 그다음에','V6.1',SSTYLE,'1:42','#f0735a,#5a6ff0','🎧']]:[];
+  const old=o.news?SSONGS.slice(0,3):SSONGS.slice(0,5);
+  let list='',y=55;
+  if(news.length){list+=`<div class="snt" style="${at(13,10)}font-size:17px;font-weight:700">Today</div>`;news.forEach((r,k)=>{list+=row(y,r,o.loading);y+=129});list+=`<div class="snt" style="${at(13,y-45)}font-size:17px;font-weight:700">Wednesday</div>`;y+=15}
+  else list+=`<div class="snt" style="${at(13,10)}font-size:17px;font-weight:700">Wednesday</div>`;
+  old.forEach(r=>{list+=row(y,r);y+=129});
+  const lyr=o.lyr!==undefined&&o.lyr!=='';
+  return `<div class="snp" style="${at(10,8,290,988)}"></div><div class="snt" style="${at(44,22)}font-size:44px;font-weight:800;letter-spacing:3px">SUNO</div><div class="snt" style="${at(250,38)}font-size:24px;color:#ccc">▯</div>
+   ${nav('Home',124,'⌂')}${nav('Explore',182,'🔍')}${nav('Create',239,'♫',1)}${nav('Studio',297,'⇄')}${nav('Library',354,'▥')}
+   <i style="${at(43,401,22,22)}border-radius:50%;background:linear-gradient(135deg,#f0b840,#f07a5a)"></i><div class="snt" style="${at(77,398)}font-size:19px">kang_ssam</div>
+   ${nav('Earn credits',753,'🎁')}${nav('Labs',802,'⚗')}${nav('Notifications',849,'🔔')}${nav('More',898,'···')}
+   <div class="snb" style="${at(24,932,262,46)}line-height:44px;font-weight:700;font-size:17px">Upgrade to Premier</div>
+   <div class="snp" style="${at(310,8,525,988)}"></div>
+   ${[['Songs',362],['Speech',479],['Sounds',601],['Visuals',726]].map(([t,x],i)=>`<button class="snn" style="${at(x-10,24,110,40)}text-align:center;font-size:22px;${i?'color:#bbb':''}background:none">${t}</button>`).join('')}<div style="${at(329,70,121,3)}background:#fff"></div>
+   <div style="${at(329,92,150,46)}background:#1f1f1f;border-radius:23px"></div><div style="${at(393,92,86,46)}background:#363636;border-radius:23px"></div><div class="snt" style="${at(338,102)}font-size:17px">Simple</div><div class="snt" style="${at(402,102)}font-size:17px">Advanced</div>
+   <div class="snb" style="${at(742,92,74,46)}line-height:44px;border-radius:12px;font-size:17px">v6.1 ▾</div>
+   <div style="${at(329,158,470,66)}background:#1c1c1c;border-radius:33px"></div>${['+ Audio','+ Voice','+ Inspo'].map((t,i)=>`<div class="snt" style="${at(372+i*157,178)}font-size:19px">${t}</div>`).join('')}
+   <div class="snc" style="${at(329,243,470,510)}"></div><div class="snt" style="${at(352,272)}font-size:20px">⌄&nbsp; Lyrics</div><div class="snt" style="${at(592,272)}font-size:19px;color:#bbb;letter-spacing:34px">⤢▥▯🗑</div>
+   <button class="snlyr" data-lyr style="${at(345,325,436,350)}">${lyr?'':`<span id="slph" style="color:#555">[Verse]\nWrite your lyrics here, one line at a time\nEvery line you add is a line we'll sing\nTag each part in brackets, like the ones you see\nA verse to tell the story, a chorus to repeat\n\n[Chorus]\nGenres and moods belong in Styles\nLeave this empty for an instrumental\nOr fill it up with every word you mean\nAnd sing it back again, and again</span>`}<span id="slyr">${lyr?esc(o.lyr):''}</span></button>
+   <div style="${at(538,683,52,44)}background:#262626;border-radius:22px;text-align:center;line-height:44px">✦</div><div style="${at(536,745,56,4)}background:#444;border-radius:2px"></div>
+   <div class="snc" style="${at(329,773,470,200)}"></div><div class="snt" style="${at(352,802)}font-size:20px">⌄&nbsp; Styles</div><div class="snt" style="${at(592,802)}font-size:19px;color:#bbb;letter-spacing:34px">▥▯🗑</div>
+   <button class="snlyr" data-sty style="${at(345,852,440,56)}font-size:18px;line-height:23px;color:${o.sty?'#fff':'#666'}"><span id="ssty">${o.sty?esc(o.sty):'industrial metal, bassline, orchestral undertones, slow acoustic, nocturnal'}</span></button>
+   ${o.create?`<div class="snb" style="${at(325,923,56,57)}line-height:55px">🗑</div><button data-create style="${at(400,923,414,57)}background:linear-gradient(90deg,#f5822a,#e8478f);border-radius:29px;font-size:22px;font-weight:700">♫&nbsp; Create</button>`
+     :`<div style="${at(329,923,487,57)}background:#262626;border-radius:29px;text-align:center;line-height:57px;font-size:22px;color:#777">♫&nbsp; Create</div>${o.sty||lyr?'':`<div id="sntip" style="${at(457,877,232,38)}background:#2a2a2a;border-radius:8px;text-align:center;line-height:38px;font-size:17px;z-index:2">Enter styles or lyrics to create</div>`}`}
+   <div class="snp" style="${at(845,8,1146,988)}"></div><div style="${at(864,22,131,46)}background:#2b2b2b;border-radius:23px;text-align:center;line-height:46px;font-size:21px;font-weight:700">My Songs</div><div class="snt" style="${at(1023,32)}font-size:21px;color:#ccc">Visuals</div>
+   <div class="snb" style="${at(1753,22,165,46)}line-height:44px">＋ Upload audio</div><div class="snb" style="${at(1930,22,45,46)}line-height:44px;border-radius:23px">🗑</div>
+   <div class="snt" style="${at(885,100)}font-size:19px">＋&nbsp; New Workspace</div><div class="snt" style="${at(1712,98)}font-size:20px;letter-spacing:30px;color:#ccc">🔍≡⏷</div><div style="${at(1855,87,119,46)}background:#1f1f1f;border-radius:23px;text-align:center;line-height:46px;font-size:17px">☰ List ⌄</div>
+   <div style="${at(850,140,1130,775)}overflow:hidden">${list.replace(/left:(\d+)px/g,(m,a)=>'left:'+a+'px')}</div>
+   <div style="${at(860,917,1118,72)}background:#151515;border:1px solid #262626;border-radius:36px"></div><div style="${at(873,927,52,52)}border:4px solid #2c2c2c;border-top-color:#35d07f;border-radius:50%;text-align:center;line-height:44px;font-weight:700;font-size:15px">2/6</div>
+   <div class="snt" style="${at(940,930)}font-size:20px;font-weight:700">Unlock Your Sound</div><div class="snt" style="${at(940,958)}font-size:15px;color:#aaa">2 of 6 completed</div>
+   <div class="snt" style="${at(1786,942)}font-size:16px;color:#888">Time left</div><div style="${at(1855,940,76,30)}background:#4a3d00;color:#ffd400;border-radius:8px;text-align:center;line-height:30px;font-size:14px;font-family:monospace;font-weight:700">11:23:54</div><div class="snt" style="${at(1944,940)}font-size:20px">⌃</div>`;
+}
+function suno(st,body,next,mine){
+  const paint=o=>{body.innerHTML=`<div class="gx sn">${sunoPage(o)}</div>`;fitGamma()};
+  const el=q=>body.querySelector(q);
+  body.scrollTop=0;
+  const guard=fn=>e=>{const b=e.target.closest('button');if(b)fn(b)};
+  if(st.v==='write'){
+    paint({});
+    let want=el('[data-lyr]');
+    const typeLines=done=>{let i=0;const box=el('#slyr'),ph=el('#slph');ph&&ph.remove();el('#sntip')?.remove();const tm=setInterval(()=>{if(mine!==run){clearInterval(tm);return}box.textContent+=(i?'\n':'')+SLYR[i++];el('[data-lyr]').scrollTop=el('[data-lyr]').scrollHeight;if(i>=SLYR.length){clearInterval(tm);done()}},110)};
+    const typeStyle=done=>{let i=0;const box=el('#ssty');el('[data-sty]').style.color='#fff';box.textContent='';const tm=setInterval(()=>{if(mine!==run){clearInterval(tm);return}box.textContent=SSTYLE.slice(0,++i);if(i>=SSTYLE.length){clearInterval(tm);done()}},20)};
+    body.onclick=guard(b=>{if(!want)return;if(b!==want)return shake(b);
+      b.classList.remove('target');$('.coach')?.remove();
+      if(b===el('[data-lyr]')){want=null;typeLines(()=>{want=el('[data-sty]');coach(want,"이번엔 'Styles' 칸! 어떤 음악인지 적어요.")});return}
+      want=null;typeStyle(()=>setTimeout(()=>mine===run&&next(),900));
+    });
+    coach(want,st.ask);return;
+  }
+  /* 만들기: Create를 누르면 두 곡이 나란히 만들어진다 */
+  const base={lyr:SLYR.join('\n'),sty:SSTYLE,create:true};
+  paint(base);el('[data-lyr]').scrollTop=el('[data-lyr]').scrollHeight;
+  let want='create';
+  body.onclick=guard(b=>{if(!want)return;
+    const ok=want==='create'?b.dataset.create!==undefined:b.dataset.play!==undefined;
+    if(!ok)return shake(b);
+    $('.coach')?.remove();b.classList.remove('target');
+    if(want==='create'){want=null;
+      paint({...base,news:1,loading:true});el('[data-lyr]').scrollTop=el('[data-lyr]').scrollHeight;
+      setTimeout(()=>{if(mine!==run)return;paint({...base,news:1});el('[data-lyr]').scrollTop=el('[data-lyr]').scrollHeight;
+        react('h','한 번에 두 곡이나 나왔네!');
+        const hit=document.createElement('button');hit.dataset.play='1';hit.setAttribute('aria-label','두 번째 곡 재생');
+        hit.style.cssText='position:absolute;left:892px;top:324px;width:100px;height:100px;background:transparent;border:0';el('.gx').appendChild(hit);
+        want='play';coach(hit,"두 번째 곡을 눌러 들어 봐요.");
+      },2600);return}
+    want=null;body.onclick=null;b.style.background='#0009';b.innerHTML='<span class="seq"><i></i><i></i><i></i><i></i></span>';
+    songPlayer(next,mine);
+  });
+  coach(el('[data-create]'),st.ask);
+}
+
+
+/* ---- 노래 재생 바 (아래쪽 재생 막대 + 가사) ---- */
+/* 구간별 시작 시간(초): Intro, Verse1, Pre, Chorus, Verse2, Bridge, Chorus, Outro — 실제 노래에 맞게 고쳐 쓰세요 */
+const SECT_T=[0,8,28,40,58,76,86,98];
+const SUNG=[],SUNG_T=[];(()=>{let k=-1,sec=[];const flush=()=>{if(!sec.length)return;const a=SECT_T[k],b=SECT_T[k+1]??101,d=(b-a)/sec.length;sec.forEach((l,i)=>{SUNG.push(l);SUNG_T.push(a+i*d)});sec=[]};
+SLYR.forEach(l=>{if(/^\[/.test(l)){flush();k++}else if(l)sec.push(l)});flush()})();
+const mmss=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function songPlayer(next,mine,host){
+  const tool=host||$('.tool'),a=playSong();
+  const bar=document.createElement('div');bar.className='splayer';
+  bar.innerHTML=`<div class="sply"><p></p><p class="now"></p><p></p></div>
+   <div class="splb"><b>공유는 그다음에</b><button class="spp" aria-label="일시정지">❚❚</button><span class="spt">0:00</span><input type="range" min="0" max="1000" value="0" aria-label="재생 위치"><span class="spd">1:41</span><button class="spn">다 들었어요 · 계속하기 ▶</button></div>`;
+  tool.appendChild(bar);
+  const [pp,pn,pl]=bar.querySelectorAll('.sply p'),rg=bar.querySelector('input'),tt=bar.querySelector('.spt'),btn=bar.querySelector('.spp'),go=bar.querySelector('.spn');
+  const T0=4,T1=7;let drag=false,idx=-1;
+  const lineAt=t=>{let i=-1;SUNG_T.forEach((x,j)=>{if(t>=x)i=j});return i};
+  const show=i=>{if(i===idx)return;idx=i;pp.textContent=SUNG[i-1]||'';pn.textContent=i<0?'♪':SUNG[i];pl.textContent=SUNG[i+1]||''};
+  show(-2);
+  const tick=setInterval(()=>{
+    if(mine!==run||!bar.isConnected){clearInterval(tick);return}
+    const d=a.duration||101;if(!drag)rg.value=a.currentTime/d*1000;
+    tt.textContent=mmss(a.currentTime);show(lineAt(a.currentTime));
+    btn.textContent=a.paused?'▶':'❚❚';
+  },200);
+  rg.addEventListener('input',()=>{drag=true;tt.textContent=mmss(rg.value/1000*(a.duration||101))});
+  rg.addEventListener('change',()=>{a.currentTime=rg.value/1000*(a.duration||101);drag=false});
+  btn.onclick=()=>a.paused?a.play():a.pause();
+  const finish=()=>{clearInterval(tick);if(mine===run)next()};
+  go.onclick=finish;a.addEventListener('ended',()=>setTimeout(finish,600));
+  if(!host){coach(go,"끝까지 들어도 좋고, 이 버튼으로 넘어가도 돼요.");go.classList.add('target')}
+}
+
+/* ---- 4. 도구 실습 ---- */
+function practice(n){
+  const k=TASKS[n];let s=0;
+  here=k.id;
+  scene('',`<section class="tool"><div class="tool-hd"><i style="background:${k.color}">${k.short}</i>${esc(k.tool)}<span>${k.stage?k.stage+' · ':''}${esc(k.item)}</span></div><div class="tool-bd"></div></section>${memoHTML(k.memo)}`);
+  bindMemo();
+  const body=$('.tool-bd'),mine=run;body.onscroll=place;
+  $('.tool').addEventListener('animationend',place);
+  const full=on=>{
+    $('#screen').classList.toggle('full',on);$('.tool').classList.toggle('full',on);
+    const m=$('.memo');if(m.classList.contains('min')!==on)$('[data-min]').click();
+  };
+  const next=()=>{if(mine!==run)return;$('.coach')?.remove();s++;s<k.steps.length?step():finish()};
+  const step=()=>{
+    const st=k.steps[s],count=`<p>${s+1} / ${k.steps.length} 단계</p>`;
+    body.onclick=null;full(['gamma','padlet','vrew','quizizz','suno'].includes(st.t));$('.tool').classList.toggle('nomemo',st.v==='form'||st.v==='script');
+    if(st.t==='choose'){
+      body.innerHTML=count+`<div class="opts">${st.opts.map((o,i)=>`<button class="opt" data-o="${i}">${esc(o)}</button>`).join('')}</div>`;
+      $$('[data-o]').forEach(b=>b.onclick=()=>+b.dataset.o===st.ans?next():shake(b));
+      coach($(`[data-o="${st.ans}"]`),st.ask);
+    }
+    if(st.t==='prompt'){
+      body.innerHTML=count+`<button class="prompt">여기를 눌러 입력하기</button><div class="opts"><button class="opt" id="nx" disabled>다음</button></div>`;
+      const p=$('.prompt');coach(p,st.ask);
+      p.onclick=()=>{p.onclick=null;p.classList.remove('target');$('.coach')?.remove();let i=0;
+        const tm=setInterval(()=>{if(mine!==run){clearInterval(tm);return}p.textContent=st.text.slice(0,++i);if(i>=st.text.length){clearInterval(tm);const x=$('#nx');x.disabled=false;x.onclick=next;coach(x,"다 썼어요. '다음'을 눌러요.")}},28)};
+    }
+    if(st.t==='gen'){
+      body.innerHTML=count+`<div class="opts"><button class="opt primary" id="g">✨ 작성하기</button></div><div class="load"><i id="l"></i></div>`;
+      const g=$('#g');coach(g,st.ask);
+      g.onclick=()=>{g.disabled=true;g.classList.remove('target');$('.coach')?.remove();$('#l').style.width='100%';setTimeout(next,1500)};
+    }
+    if(st.t==='padlet'){
+      $('#progress').textContent=`Padlet ${s+1} / ${k.steps.length} 단계`;
+      padlet(st,body,next,mine);
+    }
+    if(st.t==='vrew'){
+      $('#progress').textContent=`Vrew ${s+1} / ${k.steps.length} 단계`;
+      vrew(st,body,next,mine);
+    }
+    if(st.t==='quizizz'){
+      $('#progress').textContent=`Quizizz ${s+1} / ${k.steps.length} 단계`;
+      quizizz(st,body,next,mine);
+    }
+    if(st.t==='suno'){
+      $('#progress').textContent=`Suno ${s+1} / ${k.steps.length} 단계`;
+      suno(st,body,next,mine);
+    }
+    if(st.t==='gamma'){
+      $('#progress').textContent=`Gamma ${s+1} / ${k.steps.length} 단계`;
+      gamma(st,k,body,next,mine);
+    }
+  };
+  const finish=()=>{
+    done.add(k.id);setProgress();setClock(k.time);body.onclick=null;
+    const go=()=>n<TASKS.length-1?pickTool(n+1):cutscene();
+    if(k.popup){
+      $('.gmenu')?.remove();
+      desk.insertAdjacentHTML('beforeend',`<div class="final"><div class="card" role="dialog" aria-label="${k.made[0]}"><h2 class="jua">${k.made[0]}</h2><p>${k.made[1]}</p>
+        <p class="tip">⚠️ AI 활용을 간단히 보여 주려고 재현한 <b>체험</b>이에요. 실제 ${esc(k.tool)} 화면·기능과는 다를 수 있어요.<br>실제로는 <b>검증된 학습자료와 선생님의 전문지식</b>을 더해 훨씬 많은 것을 할 수 있어요.</p>
+        <p class="course"><b>강좌 ${esc(k.more[0])}에서 더 배워요</b><br>${esc(k.popup)}</p>${k.source?`<p style="margin-top:.7rem;font-size:.75rem;color:#777">${k.source}</p>`:''}<p style="margin-top:1rem"><button class="go" id="ok">확인</button></p></div></div>`);
+      $('#ok').onclick=go;$('#ok').focus({preventScroll:true});return;
+    }
+    full(false);
+    body.innerHTML=`<h2>완성!</h2>${k.result()}<p class="tip">${esc(k.tip)}<br>이 체험은 AI 활용을 간단히 보여 주는 버전이에요. 실제로는 <b>검증된 학습자료와 선생님의 전문지식</b>을 더해 훨씬 많은 것을 할 수 있어요.</p><p class="course"><b>강좌 ${esc(k.more[0])}에서 더 배워요</b> · ${esc(k.more[1])}</p><p style="margin-top:1rem"><button class="go" id="ok">확인</button></p>`;
+    body.scrollTop=0;
+    $('#ok').onclick=go;
+    $('#ok').focus({preventScroll:true});
+    react('h','오, 진짜 만들어졌네!');
+  };
+  step();
+}
+
+/* ---- 5. 교실 컷씬 (임시 그림) ---- */
+const CLASSROOM='';
+function cutscene(){
+  here='class';
+  $('#taskbar').hidden=true;
+  /* 만드는 순서(TASKS)와 수업 순서는 다르다: 교실에서는 영상으로 시작해 노래로 마무리 */
+  const list=['video','ppt','quiz','song'].map(id=>TASKS.find(k=>k.id===id));
+  let i=0,ready=false,brect=null,irect=null;
+  /* 2D 그림을 먼저 깔고, 3D 교실(classroom.html)이 준비되면 덮는다. 못 불러와도 게임은 이어진다 */
+  scene('',`<div class="cut">${CLASSROOM}<span class="board jua"></span><iframe class="room" src="classroom.html?v=6" title="3D 교실. 드래그하거나 방향키로 둘러보기"></iframe><button class="bhot" hidden aria-label="전자칠판 누르기"><span>👆 눌러서 수업 자료 보기</span></button><div class="caption"></div></div>`);
+  const box=$('.cut'),room=$('.room'),board=$('.board'),cap=$('.caption');
+  const send=()=>ready&&room.contentWindow.postMessage({type:'scene',name:list[i].item,text:list[i].scene[0]},'*');
+  const placeBoard=()=>{const b=$('.mboard');if(!b)return;const r=brect||{x:box.clientWidth*.18,y:box.clientHeight*.1,w:box.clientWidth*.64,h:box.clientHeight*.38};
+    Object.assign(b.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px',fontSize:r.w/50+'px'})};
+  const onReady=e=>{if(e.source!==room.contentWindow)return;
+    if(e.data?.type==='boardrect'){if(e.data.focus){brect=e.data;placeBoard()}else{irect=e.data;placeHot()}return}
+    if(e.data?.type!=='classroom-ready')return;ready=true;box.classList.add('three');send();setTimeout(()=>room.contentWindow.postMessage({type:'rect'},'*'),200)};
+  const placeHot=()=>{const h=$('.bhot');if(!h)return;const r=irect||{x:box.clientWidth*.18,y:box.clientHeight*.1,w:box.clientWidth*.64,h:box.clientHeight*.38};
+    Object.assign(h.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});h.hidden=false};
+  stopRoom();stopRoom=()=>removeEventListener('message',onReady);
+  addEventListener('message',onReady);
+  /* 지금까지 만든 자료를 수업 중에 실제로 보여 준다 */
+  const openMat=(id,done0)=>{
+    if(ready){brect=null;let go=false;const once=()=>{if(go)return;go=true;clearInterval(wt);openNow(id,done0)};const wt=setInterval(()=>brect&&once(),100);setTimeout(once,3500);room.contentWindow.postMessage({type:'focus',on:true},'*')}else openNow(id,done0)};
+  const openNow=(id,done)=>{
+    const m=document.createElement('div');m.className='mat';box.appendChild(m);
+    const close=()=>{m.remove();ready&&room.contentWindow.postMessage({type:'focus',on:false},'*');done()};
+    const setM=h=>{m.innerHTML=h;const bd=m.querySelector('.matbd'),b=document.createElement('div');b.className='mboard';bd.replaceWith(b);b.appendChild(bd);placeBoard()};
+    const bar=(label,fn)=>`<div class="matbar"><span>${label}</span><button class="go" id="matgo">${fn}</button></div>`;
+    if(id==='video'){
+      setM(`<div class="matbd"><div class="mvid"><div class="mvimg"></div><div class="mvcap"></div></div></div>${bar('▶ 수업 여는 영상','건너뛰기 ▶')}`);
+      let n=0;const img=m.querySelector('.mvimg'),cp=m.querySelector('.mvcap');
+      const play=()=>{if(!m.isConnected)return;if(n>=VCLIPS.length){setTimeout(()=>m.isConnected&&close(),700);return}
+        img.innerHTML=slideArt(VCLIPS[n][1]);cp.textContent=VCLIPS[n][0];n++;setTimeout(play,3200)};
+      play();
+    }else if(id==='ppt'){
+      let n=0;setM(`<div class="matbd mpp"><div class="mslide"></div></div><div class="matbar"><button id="mprev">◀</button><span id="mcnt"></span><button id="mnext">▶</button><button class="go" id="matgo">수업 자료 닫기 ▶</button></div>`);
+      const sl=m.querySelector('.mslide'),fit=()=>{const e=sl.firstChild;if(!e)return;e.style.transform='none';const s=Math.min(sl.clientWidth/e.offsetWidth,sl.clientHeight/e.offsetHeight);e.style.transform=`scale(${s})`;e.style.left=(sl.clientWidth-e.offsetWidth*s)/2+'px';e.style.top=(sl.clientHeight-e.offsetHeight*s)/2+'px'};
+      const draw=()=>{const [t,,body]=SLIDES[n];sl.innerHTML=`<div class="ged-slide mgs"><h2>${t}</h2>${body}${ADDS.filter(x=>x[0]===n).map(x=>`<p class="snote">📌 ${esc(x[1])}</p>`).join('')}<span class="sart">${slideArt(n)}</span></div>`;m.querySelector('#mcnt').textContent=`${n+1} / ${SLIDES.length}`;fit()};
+      m.querySelector('#mprev').onclick=()=>{if(n>0){n--;draw()}};m.querySelector('#mnext').onclick=()=>{if(n<SLIDES.length-1){n++;draw()}};
+      draw();setTimeout(fit,60);
+    }else if(id==='quiz'){
+      let n=0;setM(`<div class="matbd mq"></div>${bar('퀴즈 풀기','')}`);
+      const bd=m.querySelector('.mq'),go=m.querySelector('#matgo');go.hidden=true;
+      const draw=()=>{const [qt,opts,ans]=QLIST[n];go.hidden=true;
+        bd.innerHTML=`<small>문제 ${n+1} / ${QLIST.length}</small><h3>${esc(qt)}</h3><div class="mopts">${opts.map((o,j)=>`<button data-j="${j}"><i>${'ABCD'[j]}</i>${esc(o)}</button>`).join('')}</div><p class="mfb"></p>`;
+        bd.querySelectorAll('.mopts button').forEach(b=>b.onclick=()=>{const j=+b.dataset.j,ok=j===ans;
+          if(!ok){b.classList.add('no');bd.querySelector('.mfb').textContent='아쉬워요! 다시 한 번 골라 볼까요?';return}
+          b.classList.add('ok');bd.querySelectorAll('.mopts button').forEach(x=>x.disabled=true);
+          bd.querySelector('.mfb').textContent=(n===0?QEXP:'정답이에요! 개념을 사례에 적용했어요.');go.textContent=n<QLIST.length-1?'다음 문제 ▶':'퀴즈 마치기 ▶';go.hidden=false});};
+      draw();m.querySelector('#matgo').onclick=()=>{if(n<QLIST.length-1){n++;draw()}else close()};return;
+    }else{
+      setM(`<div class="matbd"><div class="mvid"><div class="mvimg" style="display:grid;place-content:center;font-size:5em;background:#1a1a2a;padding-bottom:3em;line-height:1">🎤</div></div></div>`);
+      songPlayer(close,run,m.querySelector('.mboard'));return;
+    }
+    m.querySelector('#matgo').onclick=close;
+  };
+  const show=()=>{
+    const k=list[i];
+    board.innerHTML=`<small>1교시 · ${esc(k.item)}</small>${esc(k.scene[0])}`;
+    cap.innerHTML=`<small>학생들 · 전자칠판을 눌러 보세요 (${i+1}/${list.length})</small>${esc(k.scene[1])}`;
+    send();
+  };
+  const hot=$('.bhot');
+  hot.onclick=()=>{hot.hidden=true;openMat(list[i].id,()=>{if(++i<list.length){show();setTimeout(placeHot,1300);return}stopRoom();stopSong();ending()})};
+  setTimeout(placeHot,1500);
+  show();
+}
+
+/* ---- 6. 카톡 엔딩 ---- */
+function ending(){
+  here='end';
+  $('#taskbar').hidden=false;setOwner('신쌤');setClock('09:50');$('#progress').textContent='수업 성공!';
+  scene('wall-shin','');
+  chat([
+    ['kang','선생님 덕분에 살았어요!! 정말 감사해요ㅠㅠ'],
+    ['shin','덕분에 나도 재밌었어. 근데 이런 건 어디서 배웠어?'],
+    ['kang',"K-MOOC에서요! 'AI 기반 학습 콘텐츠 개발' 강좌예요."],
+    ['shin','…나도 한번 들어볼까?'],
+  ],'강좌 알아보기 ▶',()=>{
+    desk.insertAdjacentHTML('beforeend',`<div class="final"><div class="card"><h2 class="jua">나도 한번 들어볼까?</h2><p>K-MOOC 중앙대학교 <b>'AI 기반 학습 콘텐츠 개발'</b><br>송해덕·이보영 교수</p><ul>${TASKS.map(k=>`<li><b>${esc(k.more[0])}</b> ${esc(k.tool)}: ${esc(k.more[1])}</li>`).join('')}<li><b>그 밖에</b> Canva, Felo, Whimsical, CapCut, 브리스크 티칭</li></ul><a class="go" href="https://www.kmooc.kr/view/course/detail/19996" target="_blank" rel="noopener">강좌 보러 가기</a><p class="tip" style="font-size:.9rem">이 체험은 AI 활용을 간단히 보여 주는 버전이에요. 실제로는 <b>검증된 학습자료와 선생님의 전문지식</b>을 더해 훨씬 많은 것을 할 수 있어요.</p><p style="margin-top:.8rem;font-size:.8rem;color:#777">수업 내용 참고: 방송미디어통신위원회·한국지능정보원, 「중·고등학생을 위한 디지털윤리 교육안내서」(2025.12)</p><p style="margin-top:.6rem"><button id="again">처음부터 다시</button></p></div></div>`);
+    $('#again').onclick=()=>location.reload();
+  });
+}
+
+/* ---- 목차 ---- */
+const PAGES=[['intro','시작: 카톡'],...TASKS.map(k=>[k.id,k.item]),['class','교실 수업'],['end','마무리']];
+const toc=$('#toc'),tocbtn=$('#tocbtn');
+function openToc(open){
+  toc.hidden=!open;tocbtn.setAttribute('aria-expanded',open);
+  if(!open)return;
+  toc.innerHTML=`<div>목차<button data-close aria-label="목차 닫기">✕</button></div>`+PAGES.map(([id,name])=>`<button data-go-to="${id}" ${id===here?'aria-current="step"':''}><span>${done.has(id)?'✓':id===here?'▶':''}</span>${esc(name)}</button>`).join('');
+  $('[data-close]').onclick=()=>{openToc(false);tocbtn.focus()};
+  $$('[data-go-to]').forEach(b=>b.onclick=()=>jump(b.dataset.goTo));
+  (toc.querySelector('[aria-current]')||toc.querySelector('button')).focus({preventScroll:true});
+}
+function jump(id){
+  openToc(false);
+  stopRoom();run++;clearTimeout(reactTimer);coached=null;
+  $('#taskbar').hidden=false;
+  if(id==='intro')return intro();
+  if(id==='class')return cutscene();
+  if(id==='end')return ending();
+  /* 실습으로 바로 갈 때는 도구 연결이 끝난 상태로 연다. ✓는 실제로 끝낸 것만 남는다 */
+  const n=TASKS.findIndex(k=>k.id===id);
+  linked.clear();TASKS.slice(0,n+1).forEach(k=>linked.add(k.id));
+  setOwner('강쌤');setProgress();setClock(n?TASKS[n-1].time:'08:10');
+  practice(n);
+}
+tocbtn.onclick=()=>openToc(toc.hidden);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!toc.hidden){openToc(false);tocbtn.focus()}});
+desk.addEventListener('pointerdown',()=>openToc(false));
+
+intro();
+}
+</script>
+</body>
+</html>

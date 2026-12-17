@@ -1,0 +1,9 @@
+{
+  "name": "teacher-ai-day",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "npx --yes serve@14 . -l tcp://0.0.0.0:${PORT:-3000} --no-clipboard"
+  },
+  "engines": { "node": ">=18" }
+}

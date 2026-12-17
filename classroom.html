@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1교시 3D 교실 시안</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{overflow:hidden;background:#222;font-family:"Noto Sans KR",system-ui,sans-serif;color:#fff}
+canvas{display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#hint{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#0009;border-radius:20px;padding:6px 16px;font-size:14px;white-space:nowrap}
+#cap{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(640px,94%);background:#000c;border-radius:14px;padding:12px 18px;display:flex;gap:14px;align-items:center}
+#cap small{display:block;opacity:.65}#cap p{flex:1;font-size:18px}
+#cap button{font:inherit;font-weight:700;background:#ffd84d;color:#222;border:0;border-radius:10px;padding:10px 18px;cursor:pointer}
+#cap{display:none!important}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script src="assets/classroom-model.js"></script>
+</head>
+<body>
+<div id="hint">👆 드래그해서 둘러보세요 (방향키도 돼요)</div>
+<div id="cap"><p><small id="who"></small><span id="line" aria-live="polite"></span></p><button id="next">다음 ▶</button></div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.NeutralToneMapping;
+renderer.toneMappingExposure=.93;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(60,1,.1,50);
+camera.position.set(0,1.6,0.6);
+camera.rotation.order='YXZ';
+
+scene.add(new THREE.HemisphereLight(0xfff8ee,0xb9a58c,.95));
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
+scene.environmentIntensity=.2;
+/* 형광등: 블렌더 모델의 등 위치와 같은 9곳에서 아래로 비춘다 */
+RectAreaLightUniformsLib.init();
+for(const x of [-2.7,0,2.7])for(const z of [-3.3,-.3,2.7]){
+  const lamp=new THREE.RectAreaLight(0xf4f8ff,4.5,1.14,.26);
+  lamp.position.set(x,3.15,z);lamp.rotation.x=-Math.PI/2;scene.add(lamp);
+}
+const sun=new THREE.DirectionalLight(0xffdcaa,1);
+sun.position.set(-5,6,2);sun.castShadow=true;
+Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8});
+sun.shadow.bias=-.0005;sun.shadow.normalBias=.02;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=4;
+scene.add(sun);
+
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.85});
+function part(group,geo,color,x,y,z){const m=new THREE.Mesh(geo,mat(color));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;group.add(m);return m}
+const box=(g,w,h,d,c,x,y,z)=>part(g,new THREE.BoxGeometry(w,h,d),c,x,y,z);
+const ball=(g,r,c,x,y,z)=>part(g,new THREE.SphereGeometry(r,24,16),c,x,y,z);
+const tube=(g,rt,rb,h,c,x,y,z)=>part(g,new THREE.CylinderGeometry(rt,rb,h,24),c,x,y,z);
+
+/* ---- 배경은 블렌더 모델(assets/classroom-model.js). 사람은 아래 함수, 다음에 블렌더 모델로 교체 ---- */
+const boardCanvas=Object.assign(document.createElement('canvas'),{width:1600,height:900});
+const boardTex=new THREE.CanvasTexture(boardCanvas);boardTex.colorSpace=THREE.SRGBColorSpace;
+function panel(g,tex,w,h,x,y,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));m.position.set(x,y,z);g.add(m)}
+function screens(){
+  const g=new THREE.Group();
+  /* 오른쪽 게시판: 오늘 시간표와 안내문 */
+  const t=canvasTex(600,520,x=>{
+    x.fillStyle='#4f7f5f';x.fillRect(0,0,600,520);
+    x.fillStyle='#f6c9d0';x.fillRect(20,20,190,54);x.fillStyle='#333';x.font='bold 30px sans-serif';x.fillText('오늘 시간표',32,58);
+    ['수학','국어','역사','영어','윤리','창체'].forEach((s,i)=>{x.fillStyle='#fff';x.fillRect(30,90+i*48,120,40);x.fillStyle='#333';x.fillText(s,58,120+i*48)});
+    x.fillStyle='#f7a35c';x.fillRect(350,70,200,170);x.fillStyle='#fff';x.fillRect(362,108,176,120);
+    for(const px of [40,230,420]){x.fillStyle='#fdfdfb';x.fillRect(px,390,140,110);x.fillStyle='#aab';for(let i=0;i<5;i++)x.fillRect(px+14,408+i*17,112,5)}
+  });
+  panel(g,t,2.4,1.9,3.72,2.0,-5.445);
+  return g;
+}
+function canvasTex(w,h,paint){const c=Object.assign(document.createElement('canvas'),{width:w,height:h});paint(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+function flagAndMotto(){
+  const g=new THREE.Group();
+  const flag=canvasTex(300,200,x=>{
+    x.fillStyle='#fff';x.fillRect(0,0,300,200);
+    const a=Math.atan2(2,3),r=50;
+    x.save();x.translate(150,100);x.rotate(a);
+    const half=(cx,cy,rad,s,e,c)=>{x.fillStyle=c;x.beginPath();x.arc(cx,cy,rad,s,e);x.fill()};
+    half(0,0,r,Math.PI,0,'#cd2e3a');half(0,0,r,0,Math.PI,'#0047a0');
+    half(-r/2,0,r/2,0,Math.PI*2,'#cd2e3a');half(r/2,0,r/2,0,Math.PI*2,'#0047a0');
+    x.restore();
+    /* 건(좌상) 감(우상) 리(좌하) 곤(우하): 1은 이어진 막대, 0은 끊긴 막대 */
+    for(const [ang,bars] of [[Math.PI+a,[1,1,1]],[-a,[0,1,0]],[Math.PI-a,[1,0,1]],[a,[0,0,0]]]){
+      x.save();x.translate(150,100);x.rotate(ang);x.fillStyle='#000';
+      bars.forEach((full,i)=>{const bx=75+i*12.5;if(full)x.fillRect(bx,-25,8,50);else{x.fillRect(bx,-25,8,23);x.fillRect(bx,2,8,23)}});
+      x.restore();
+    }
+  });
+  const motto=canvasTex(300,200,x=>{x.fillStyle='#fffdf6';x.fillRect(0,0,300,200);x.fillStyle='#333';x.textAlign='center';x.font='30px serif';x.fillText('급훈',150,62);x.font='bold 44px serif';x.fillText('함께 생각하기',150,132)});
+  for(const [x,t] of [[-.24,motto],[.24,flag]]) panel(g,t,.34,.23,x,2.62,-5.465);
+  return g;
+}
+function person(body,hair,glasses){
+  const g=new THREE.Group();
+  tube(g,.18,.3,.62,body,0,.31,0);
+  ball(g,.24,0xf2cfae,0,.84,0);
+  ball(g,.265,hair,0,.9,-.03).scale.set(1,.85,1);
+  for(const x of [-.085,.085]){
+    ball(g,.028,0x222222,x,.84,.23);
+    if(glasses) part(g,new THREE.TorusGeometry(.065,.01,8,24),0x333333,x,.84,.245);
+  }
+  return g;
+}
+function teacher(){
+  const g=person(0x7f9c8a,0x4a3426,true);
+  g.scale.setScalar(1.45);box(g,.14,.62,.16,0x3f4a5a,0,-.1,0);
+  g.position.set(-2.55,.6,-4.6);g.rotation.y=.45;return g;
+}
+function student(i){
+  const g=person([0x5a6f9a,0x6b7f99,0x50648f][i%3],[0x2c211c,0x3a2a20,0x1f1a18][(i*2)%3],i%4===1);
+  g.position.set(0,.45,.55);g.rotation.y=Math.PI;return g;
+}
+function students(){
+  const g=new THREE.Group();let i=0;
+  for(const z of [-2.2,-.6,1,2.6])for(const x of [-2.9,-1,1,2.9]){
+    const seat=new THREE.Group();if(z<2)seat.add(student(i));i++;
+    seat.position.set(x,0,z);g.add(seat);
+  }
+  return g;
+}
+panel(scene,boardTex,2.26,1.27,0,1.6,-5.432); /* 전자칠판 화면 */
+scene.add(flagAndMotto());
+/* 사람은 교실이 끝난 뒤에 넣는다: scene.add(teacher(),students()) */
+if(window.CLASSROOM_GLB)new GLTFLoader().parse(Uint8Array.from(atob(window.CLASSROOM_GLB),c=>c.charCodeAt(0)).buffer,'',gltf=>{
+  gltf.scene.traverse(o=>{if(!o.isMesh)return;const shell=o.material.name.startsWith('shell_');o.castShadow=!shell;o.receiveShadow=true;dress(o);if(o.material.name==='shell_lamp')o.material.emissiveIntensity=1.3});
+  scene.add(gltf.scene);draw();
+  if(parent!==window)parent.postMessage({type:'classroom-ready'},'*');
+},err=>{console.error(err);document.querySelector('#hint').textContent='교실 모델을 불러오지 못했어요'});
+
+/* ---- 질감: 캔버스로 그려서 재료 이름별로 입힌다 (그림 파일 없음) ---- */
+let seed=7;const rnd=(a=0,b=1)=>a+(b-a)*((seed=(seed*16807)%2147483647)/2147483647);
+const gray=(v,a=1)=>`rgba(${v},${v},${v},${a})`;
+function texture(paint,size=512){
+  const t=canvasTex(size,size,x=>{x.fillStyle='#fff';x.fillRect(0,0,size,size);paint(x,size)});
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;
+}
+const speckle=(x,s,n,lo,hi,a,r)=>{for(let i=0;i<n;i++){x.fillStyle=gray(rnd(lo,hi)|0,a);x.fillRect(rnd(0,s),rnd(0,s),rnd(1,r),rnd(1,r))}};
+const wood=texture((x,s)=>{
+  for(let i=0;i<60;i++){
+    const y=rnd(0,s),amp=rnd(1,7),ph=rnd(0,6);
+    x.strokeStyle=gray(rnd(160,215)|0,rnd(.08,.2));x.lineWidth=rnd(1,3);
+    for(const dy of [-s,0,s]){x.beginPath();for(let u=0;u<=s;u+=16)x.lineTo(u,y+dy+Math.sin(u/s*Math.PI*2+ph)*amp);x.stroke()}
+  }
+  speckle(x,s,400,170,215,.18,2);
+});
+const terrazzo=texture((x,s)=>{speckle(x,s,5000,150,230,.5,3);speckle(x,s,260,120,190,.55,7)});
+const plaster=texture((x,s)=>{speckle(x,s,9000,190,235,.35,3)});
+const acoustic=texture((x,s)=>{speckle(x,s,1300,185,225,.45,3)},256);
+const chalk=texture((x,s)=>{
+  x.fillStyle=gray(205);x.fillRect(0,0,s,s);
+  for(let i=0;i<60;i++){const cx=rnd(0,s),cy=rnd(0,s),g=x.createRadialGradient(cx,cy,0,cx,cy,rnd(30,110));
+    g.addColorStop(0,gray(255,rnd(.12,.3)));g.addColorStop(1,gray(255,0));x.fillStyle=g;x.fillRect(0,0,s,s)}
+  speckle(x,s,2500,230,255,.35,3);
+});
+const fabric=texture((x,s)=>{for(let i=0;i<s;i+=4){x.fillStyle=gray(rnd(200,240)|0,.6);x.fillRect(i,0,2,s);x.fillRect(0,i,s,1)}},256);
+/* 재료 이름: [무늬, 한 장이 덮는 가로 길이(m), 거칠기] */
+const SURFACE={wood_desk:[wood,.9,.42],wood_seat:[wood,.7,.45],wood_wall:[wood,1.6,.6],wood_dark:[wood,1.2,.5],
+  lectern:[wood,.9,.4],lectern_in:[wood,.9,.55],door:[wood,1.1,.45],frame:[wood,.9,.5],
+  shell_floor:[terrazzo,1.4,.28],shell_wall:[plaster,1.8,.95],shell_ceil:[acoustic,.8,1],green:[chalk,2.4,.85],shell_curtain:[fabric,.5,1]};
+/* 모델에는 UV가 없어서, 면이 보는 방향에 맞춰 좌표를 투영한다 */
+function dress(mesh){
+  const look=SURFACE[mesh.material.name];if(!look)return;
+  const [map,size,rough]=look,geo=mesh.geometry.index?mesh.geometry.toNonIndexed():mesh.geometry;
+  const p=geo.attributes.position,uv=new Float32Array(p.count*2),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3();
+  for(let i=0;i<p.count;i+=3){
+    a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1);c.fromBufferAttribute(p,i+2);
+    THREE.Triangle.getNormal(a,b,c,n);
+    const ax=Math.abs(n.x),ay=Math.abs(n.y),az=Math.abs(n.z);
+    [a,b,c].forEach((v,k)=>{
+      uv[(i+k)*2]=(ax>ay&&ax>az?v.z:v.x)/size;
+      uv[(i+k)*2+1]=(ay>=ax&&ay>=az?v.z:v.y)/size;
+    });
+  }
+  geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+  mesh.geometry=geo;mesh.material.map=map;mesh.material.roughness=rough;mesh.material.needsUpdate=true;
+}
+
+/* ---- 수업 장면: game.html의 컷씬과 같은 내용 ---- */
+const SCENES=[
+ ['수업 도입 영상','▶ "이 영상, 진짜일까요?"','헐, 진짜인 줄 알았어요! AI가 만든 거예요?'],
+ ['수업 PPT','AI 편향: 치우친 데이터는\n치우친 판단을 낳는다','채용 AI 사례 충격이에요. 데이터가 중요하구나.'],
+ ['형성평가 퀴즈','Q1. 채용 AI가 불공정한\n판단을 한 가장 큰 원인은?','2번이요! 고르자마자 설명이 나와요.'],
+ ['토론 우수 학생 상장','토론 우수상\n근거 있는 주장으로 모범을 보였기에','와, 진짜 상장이다! 저 받고 싶어요!'],
+ ['수업 마무리 노래','♪ 출처를 확인해요\n판단은 내가 해요','노래가 계속 귀에 맴돌아요!']];
+let now=0;
+const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4}));
+composer.setPixelRatio(Math.min(devicePixelRatio,2));
+const ao=new GTAOPass(scene,camera,1,1);
+ao.updateGtaoMaterial({radius:.45,distanceExponent:1,thickness:1,scale:1.3});
+ao.blendIntensity=.9;
+composer.addPass(new RenderPass(scene,camera));composer.addPass(ao);
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(512,512),.12,.25,1.1));
+composer.addPass(new OutputPass());
+const draw=()=>composer.render();
+/* 긴 한 줄은 가운데 가까운 띄어쓰기에서 두 줄로 나눈다 */
+function wrap(t){
+  if(t.includes('\n')||t.length<=20)return t;
+  const cuts=[...t.matchAll(/ /g)].map(m=>m.index).sort((a,b)=>Math.abs(a-t.length/2)-Math.abs(b-t.length/2));
+  return cuts.length?t.slice(0,cuts[0])+'\n'+t.slice(cuts[0]+1):t;
+}
+function paint(){
+  /* 칠판 화면은 비워 둔다: 수업 자료는 game.html이 칠판 위에 직접 띄운다 */
+  const c=boardCanvas.getContext('2d');
+  c.fillStyle='#161b22';c.fillRect(0,0,1600,900);
+  boardTex.needsUpdate=true;
+  draw();
+}
+function show(){
+  const [name,text,line]=SCENES[now];
+  paint(name,text);
+  document.querySelector('#who').textContent=`학생들 (${now+1}/${SCENES.length})`;
+  document.querySelector('#line').textContent=line;
+  document.querySelector('#next').textContent=now<SCENES.length-1?'다음 ▶':'처음부터';
+}
+document.querySelector('#next').onclick=()=>{now=(now+1)%SCENES.length;show()};
+
+/* ---- 둘러보기: 뒷자리에 앉아 고개만 돌린다 ---- */
+let yaw=0,pitch=-.05,last=null,locked=false;
+const clamp=THREE.MathUtils.clamp;
+function look(dx,dy){if(locked)return;yaw=clamp(yaw+dx,-1.3,1.3);pitch=clamp(pitch+dy,-.5,.3);camera.rotation.set(pitch,yaw,0);draw()}
+const el=renderer.domElement;
+el.onpointerdown=e=>{last=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};
+el.onpointermove=e=>{if(!last)return;look((e.clientX-last[0])*.004,(e.clientY-last[1])*.003);last=[e.clientX,e.clientY]};
+el.onpointerup=el.onpointercancel=()=>last=null;
+addEventListener('keydown',e=>{const d={ArrowLeft:[.12,0],ArrowRight:[-.12,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];if(d){e.preventDefault();look(...d)}});
+
+function resize(){
+  renderer.setSize(innerWidth,innerHeight);
+  composer.setSize(innerWidth,innerHeight);
+  camera.aspect=innerWidth/innerHeight;
+  camera.fov=camera.aspect<1?75:55;
+  camera.updateProjectionMatrix();draw();
+}
+addEventListener('resize',resize);
+look(0,0);resize();show();
+/* game.html이 보내는 수업 장면을 칠판에 띄운다 */
+/* 자료를 전자칠판에 띄울 때: 칠판 앞으로 다가가고, 칠판이 화면에서 차지하는 자리를 알려 준다 */
+let camZ=.6,zTo=.6,anim=0;
+function boardRect(){
+  const P=(x,y)=>{const v=new THREE.Vector3(x,y,-5.432).project(camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]};
+  const [x0,y0]=P(-1.13,1.6+.635),[x1,y1]=P(1.13,1.6-.635);
+  parent.postMessage({type:'boardrect',focus:locked,x:x0,y:y0,w:x1-x0,h:y1-y0},'*');
+}
+let z0=.6,t0=0;
+function fly(){
+  const k=Math.min(1,(performance.now()-t0)/700),e=1-Math.pow(1-k,3);
+  camZ=z0+(zTo-z0)*e;camera.position.z=camZ;draw();
+  if(k<1){anim=requestAnimationFrame(fly);return}
+  boardRect();
+}
+function focusBoard(on){
+  locked=on;zTo=on?-3.4:.6;yaw=0;pitch=-.02;camera.rotation.set(pitch,yaw,0);
+  document.querySelector('#hint').style.display=on?'none':'';
+  cancelAnimationFrame(anim);z0=camZ;t0=performance.now();fly();
+}
+addEventListener('message',e=>{if(e.source!==parent)return;
+  if(e.data?.type==='scene')paint(e.data.name,e.data.text);
+  if(e.data?.type==='rect')boardRect();
+  if(e.data?.type==='focus')focusBoard(!!e.data.on)});
+addEventListener('resize',()=>setTimeout(boardRect,50));
+</script>
+</body>
+</html>
